@@ -185,6 +185,9 @@ table.ltx{border-collapse:collapse;margin:8px 0}table.ltx td{border:1px solid va
 .vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:20px}
 .vcard{background:var(--panel);border-radius:18px;padding:20px;display:grid;gap:10px;align-content:start;border:2px solid transparent}
 .vcard.lock{opacity:.85}
+.ctmhead{display:grid;gap:2px;text-align:center;margin:16px 0 10px}.ctmhead b{font-size:18px}.ctmswipe{display:none}
+.ctm{border-collapse:collapse;width:100%;min-width:1060px;font-size:15px;line-height:1.35;background:var(--bg)}.ctm th,.ctm td{border:1px solid light-dark(#8b93b8,#5a6394);padding:6px 5px;text-align:center;vertical-align:middle}.ctm thead th,.ctm tfoot th{background:light-dark(#e4e8ff,#22295a)}.ctm .l{text-align:left;min-width:150px}.ctm .c{font-size:14px;white-space:nowrap}
+@media(max-width:1130px){.ctmswipe{display:block}}
 .ctcard{border:2px solid var(--acc)}.mthead{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center}
 .place{display:inline-flex;align-items:center;gap:6px;background:#c93a18;color:#fff;font-weight:800;font-size:20px;border-radius:999px;padding:6px 16px 6px 12px}
 .badge{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:13px;border-radius:8px;padding:3px 10px;white-space:nowrap}
@@ -1681,10 +1684,37 @@ function matrixHTML(f){
   `<div style="overflow-x:auto"><table class="ltx num">${tr(["Dạng câu","Số câu","Điểm","Cách chấm"],1)}${PARTS.filter(([t])=>R.n[t]>0).map(([t])=>tr([TYPES[t],R.n[t],fmtNum(R.n[t]*R.p[t]),`<span class="small">${howPts(t,R)}</span>`])).join("")}${tr(["Cộng",tot,fmtNum(ruleP(R)),R.min+" phút"],1)}</table></div></div>`;
 }
 const mtNote=f=>f==="tn"?"Số câu và điểm từng phần theo cấu trúc đề của Bộ GD&ĐT. Bộ không công bố số câu cho từng chủ đề; bảng chủ đề dưới đây do thầy cô đặt để luyện tập.":isCT(mockCfg(f))?"Theo ma trận đề kiểm tra cuối kì 1 Toán 12, năm học 2026 - 2027, của Sở GD&ĐT Cần Thơ.":"Số câu, điểm từng phần và chủ đề do thầy cô đặt để luyện tập.";
+/* Bảng ma trận chi tiết, chép nguyên từ phụ lục Thông báo 334/TB-SGDĐT ngày 14/12/2026 của Sở GD&ĐT Cần Thơ.
+   Mỗi bài: tên, 9 ô (nhiều lựa chọn, đúng/sai, trả lời ngắn; mỗi dạng Biết, Hiểu, VD), tổng Biết, Hiểu, VD, tỉ lệ % điểm */
+const CTM=[
+ ["Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị của hàm số",[
+  ["Bài 1. Tính đơn điệu và cực trị của hàm số",["1 (TD1.2)","1 (GQ1.4)","","2 (GQ1.2)","1 (TD3.3)|1 (GQ1.4)","","","",""],[3,3,""],"15"],
+  ["Bài 2. Giá trị lớn nhất và giá trị nhỏ nhất của hàm số",["","1 (GQ2.1)","","1 (GQ1.2)","1 (GQ2.1)","","","",""],[1,2,""],"7,5"],
+  ["Bài 3. Đường tiệm cận của đồ thị hàm số",["","","","1 (TD1.2)","2 (TD2.1)|1 (GQ1.4)","","","",""],[1,3,""],"10"],
+  ["Bài 4. Khảo sát sự biến thiên và vẽ đồ thị của hàm số",["","","","1 (TD1.2)","1 (GQ1.3)","","","","1 (GQ3.1)"],[1,1,1],"10"],
+  ["Bài 5. Ứng dụng đạo hàm để giải quyết một số vấn đề liên quan đến thực tiễn",["","","","","","","","","1 (MH2.1)|1 (MH1.1)"],["","",2],"10"]]],
+ ["Chương II. Vectơ và hệ trục toạ độ trong không gian",[
+  ["Bài 6. Vectơ trong không gian",["3 (TD1.2)|1 (GQ1.2)","","","3 (TD1.2)","","","","",""],[7,"",""],"17,5"],
+  ["Bài 7. Hệ trục toạ độ trong không gian",["2 (GQ1.2)|1 (TD1.2)","","","","","","","",""],[3,"",""],"7,5"],
+  ["Bài 8. Biểu thức toạ độ của các phép toán vectơ",["","","","","1 (GQ2.1)","","","","1 (MH2.1)|1 (MH1.1)"],["",1,2],"12,5"]]],
+ ["Chương III. Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm",[
+  ["Bài 9. Khoảng biến thiên và khoảng tứ phân vị",["","1 (GQ1.4)","","","","","","",""],["",1,""],"2,5"],
+  ["Bài 10. Phương sai và độ lệch chuẩn",["","1 (TD2.1)","","","","","","","1 (GQ3.2)"],["",1,1],"7,5"]]]];
+function ctmHTML(){
+ const th=(x,a="")=>`<th ${a}>${x}</th>`,lv=["Biết","Hiểu","VD"].map(x=>th(x)).join(""),foot=(t,a)=>`<tr>${th(t,'colspan="3"')}${a.map(x=>th(x)).join("")}</tr>`;
+ return `<div class="ctmhead"><b>MA TRẬN ĐỀ KIỂM TRA CUỐI KÌ 1, NĂM HỌC 2026 - 2027</b><b>MÔN: TOÁN - LỚP 12</b><i>(Kèm theo Thông báo số 334/TB-SGDĐT ngày 14/12/2026 của Sở GD&ĐT)</i></div>
+ <p class="small ctmswipe">Vuốt ngang để xem hết bảng.</p>
+ <div style="overflow-x:auto" tabindex="0" role="region" aria-label="Ma trận chi tiết đề cuối kì 1"><table class="ctm" id="ctm"><thead>
+ <tr>${th("TT",'rowspan="4"')}${th("Chương/ chủ đề",'rowspan="4"')}${th("Nội dung/đơn vị kiến thức",'rowspan="4"')}${th("Mức độ đánh giá",'colspan="9"')}${th("Tổng",'rowspan="3" colspan="3"')}${th("Tỉ lệ % điểm",'rowspan="4"')}</tr>
+ <tr>${th("TNKQ",'colspan="9"')}</tr><tr>${["Nhiều lựa chọn","Đúng – Sai","Trả lời ngắn"].map(x=>th(x,'colspan="3"')).join("")}</tr><tr>${lv.repeat(4)}</tr></thead><tbody>
+ ${CTM.map(([ch,ds],i)=>ds.map(([b,o,t,pc],j)=>`<tr>${j?"":`<td rowspan="${ds.length}">${i+1}</td><td class="l" rowspan="${ds.length}">${ch}</td>`}<td class="l">${b}</td>${o.map(x=>`<td class="c">${x.replace("|","<br>")}</td>`).join("")}${t.map(x=>`<td>${x}</td>`).join("")}<td>${pc}</td></tr>`).join("")).join("")}
+ </tbody><tfoot>${foot("Tổng số câu",[8,4,0,8,8,0,0,0,6,16,12,6,34])}${foot("Tổng số điểm",[2,1,0,2,2,0,0,0,3,4,3,3,10])}<tr>${th("Tỉ lệ % theo dạng thức",'colspan="3"')}${["30%","40%","30%"].map(x=>th(x,'colspan="3"')).join("")}${["40%","30%","30%","100%"].map(x=>th(x)).join("")}</tr></tfoot></table></div>
+ <p class="small" style="margin-top:6px">Phần Đúng – Sai tính theo từng ý: 16 ý là 4 câu, nên cả đề có 22 câu. VD: vận dụng. Mã năng lực: TD là tư duy và lập luận toán học, GQ là giải quyết vấn đề toán học, MH là mô hình hóa toán học.</p>
+ <h4 style="margin-top:18px">Tóm tắt số câu và cách chấm</h4>`}
 /* Trang Ma trận: Học kỳ 1 rồi Học kỳ 2; đề tốt nghiệp không có ma trận. Nhãn TP Cần Thơ chỉ hiện khi đề đúng ma trận của Sở */
 function drawMatrix(){
  $("bMt").innerHTML=["hk1","hk2"].map(f=>{const ct=isCT(mockCfg(f));
-  return `<div class="card${ct?" ctcard":""}" data-mt="${f}" style="margin-top:20px"><div class="mthead"><h3>Ma trận đề ${FMT[f]}</h3>${ct?`<span class="place"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>TP Cần Thơ</span>`:""}</div><p class="small" style="margin-top:4px">${mtNote(f)}</p>${matrixHTML(f)}</div>`}).join("");
+  return `<div class="card${ct?" ctcard":""}" data-mt="${f}" style="margin-top:20px"><div class="mthead"><h3>Ma trận đề ${FMT[f]}</h3>${ct?`<span class="place"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>TP Cần Thơ</span>`:""}</div><p class="small" style="margin-top:4px">${mtNote(f)}</p>${ct?ctmHTML():""}${matrixHTML(f)}</div>`}).join("");
  const n=!acc.admin&&siteCfg.stat?siteCfg.stat:bankCount(bankAll({hiddenToo:acc.admin}).items);
  const at=(t,tp)=>+n[t+"|"+tp]||0,sum=a=>a.reduce((x,y)=>x+y,0),T=PARTS.map(([t])=>t);
  const all=sum(Object.values(n).map(Number)),TP=TOPICS.concat([...new Set(Object.keys(n).map(k=>k.slice(k.indexOf("|")+1)))].filter(t=>!TOPICS.includes(t))),shown=TP.filter(tp=>acc.admin||T.some(t=>at(t,tp)));
