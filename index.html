@@ -136,7 +136,7 @@ section.band{padding-block:clamp(28px,4vw,56px)}
 .pal .g button.half{background:var(--warn);border-color:var(--warn);color:#fff}
 .pal .g button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:12px}
-.sol{margin-top:18px;border-radius:14px;padding:14px 16px;background:var(--bg);border:2px solid var(--line)}
+.qbox,.sol{position:relative;overflow-x:auto}.sol{margin-top:18px;border-radius:14px;padding:14px 16px;background:var(--bg);border:2px solid var(--line)}
 .sol b.okt{color:var(--ok)}.sol b.badt{color:var(--bad)}
 
 /* result */
@@ -165,7 +165,7 @@ table.ltx{border-collapse:collapse;margin:8px 0}table.ltx td{border:1px solid va
 .fig{display:inline-block;max-width:100%;background:#fff;color:#000;border-radius:8px;padding:6px;margin:6px 0;vertical-align:middle;line-height:0}.fig svg{max-width:100%;height:auto;display:block}img.fig{height:auto}.figerr{color:var(--bad);font-style:italic}
 .ordbox{display:inline-flex;gap:4px;align-items:center}.ordbox .btn{padding:8px 12px}.ordbox input{width:58px;min-height:44px;text-align:center;border-radius:12px;border:2px solid var(--line);background:var(--bg)}.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:22px}.plan{display:grid;gap:4px;text-align:left;padding:18px;border-radius:18px;border:2px solid var(--line);background:var(--panel)}.plan[aria-pressed=true]{border-color:var(--acc)}.plan:disabled{opacity:.5;cursor:not-allowed}.plan .price{font-size:26px;font-weight:800;color:var(--brand)}.plan small{color:var(--mute)}.paybox{margin-top:22px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px}.payqr canvas{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);image-rendering:pixelated}.paydl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 12px;margin:14px 0;align-items:center}.paydl dt{color:var(--mute)}.paydl dd{margin:0;font-weight:600;overflow-wrap:anywhere}.paystep{padding-left:20px}.payact{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}#payAdm input,#payAdm select,.urow input[type=date]{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:0 12px}@media(max-width:700px){.paybox{grid-template-columns:minmax(0,1fr)}.payqr{max-width:300px;margin:auto}}.sitefoot{margin-top:48px;padding:32px 0 24px;border-top:1px solid var(--line);background:var(--panel)}.sitefoot.off{display:none}.sitefoot .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}.sitefoot .fname{font-weight:700;margin-top:8px}.sitefoot .fabout p.small{margin-top:6px;white-space:pre-line}.sitefoot h4{margin-bottom:10px}.flinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}.flink{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;background:var(--bg)}.flink:hover{border-color:var(--brand)}.fic{flex:none;width:36px;height:36px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}.fcopy{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px}@media(max-width:700px){.sitefoot .wrap{grid-template-columns:1fr}}
 .acct button{min-height:36px;padding:4px 12px;border-radius:999px;border:0;background:#fff;color:var(--brand2);font-weight:700}.acct button.out{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
-.acct{font-size:14px;background:rgba(255,255,255,.12);border-radius:999px;padding:6px 12px;display:inline-flex;gap:8px;align-items:center}
+@media(min-width:900px){nav.top .wrap{gap:4px}nav.top button{padding:0 8px;font-size:15px}}.acct{margin-left:auto;font-size:14px;background:rgba(255,255,255,.12);border-radius:999px;padding:6px 12px;display:inline-flex;gap:8px;align-items:center}
 .pro,.role{font-weight:800;border-radius:6px;padding:2px 8px;font-size:12px;white-space:nowrap;display:inline-block}
 .pro,.role.vip{background:linear-gradient(135deg,#ffd84d,#f5a300);color:#3a2600}
 .role.admin{background:#ff5a36;color:#fff}
@@ -176,10 +176,11 @@ table.ltx{border-collapse:collapse;margin:8px 0}table.ltx td{border:1px solid va
 .stats3 b{font-size:20px;color:var(--brand);margin-right:4px}
 .roles>div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:start;background:var(--bg);border-radius:12px;padding:10px 12px}
 .roles .role{justify-self:start;font-size:13px}
-.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{min-height:44px;padding:0 14px;border:0;background:var(--bg);font-weight:700}
 .seg button[aria-pressed=true]{background:var(--brand);color:var(--onb)}
 .seg button.v[aria-pressed=true]{background:linear-gradient(135deg,#ffd84d,#f5a300);color:#3a2600}
+.hkday{margin-top:14px;display:inline-block;background:#ffd84d;color:#3a2600;font-weight:700;border-radius:12px;padding:8px 14px}.hkday[hidden]{display:none}.plan .sale{justify-self:start;background:var(--bad);color:#fff;font-weight:800;border-radius:6px;padding:2px 8px;font-size:13px}.plan s,.promo s{color:var(--mute);font-weight:600;font-size:16px}
 .vhero{background:linear-gradient(135deg,#16259a,#2136d4);color:#fff;padding-block:clamp(28px,4vw,52px)}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:20px}
 .vcard{background:var(--panel);border-radius:18px;padding:20px;display:grid;gap:10px;align-content:start;border:2px solid transparent}
@@ -239,7 +240,8 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
  <div class="logo"><b>Ôn thi</b> Toán 12</div>
  <button data-go="home" aria-current="true">Trang chủ</button>
  <button data-go="practice">Luyện tập</button>
- <button data-go="vip">Thư viện đề</button>
+ <button data-go="hk">Đề học kỳ</button>
+ <button data-go="tn">Đề tốt nghiệp</button>
  <button data-go="matrix">Ma trận đề</button>
  <button data-go="bank" id="navBank" hidden>Ngân hàng câu hỏi</button>
  <button data-go="admin" id="navAdmin" hidden>Quản trị</button>
@@ -253,10 +255,12 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
   <div>
    <h1>Ôn thi Học kỳ và Tốt nghiệp THPT môn Toán&nbsp;12</h1>
    <p class="lead">Đề thi thử đúng cấu trúc đề thi hiện hành, chấm điểm thang 10 ngay khi nộp bài, kèm lời giải chi tiết từng câu.</p>
+   <p id="homeNote" class="hkday" hidden></p>
    <div class="acts">
     <button class="btn white" id="bStart">Thi đề mẫu</button>
     <button class="btn ghost" id="bResume" hidden>Làm tiếp bài đang dở</button>
-    <button class="btn ghost" data-go="vip">Thư viện đề</button>
+    <button class="btn ghost" data-go="hk">Đề học kỳ</button>
+    <button class="btn ghost" data-go="tn">Đề tốt nghiệp</button>
     <button class="btn ghost" id="bMock">★ Thi thử trực tuyến</button>
     <button class="btn ghost" data-go="practice">Luyện theo chủ đề</button>
    </div>
@@ -391,7 +395,8 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
 <!-- VIP -->
 <main id="v-vip" class="view">
  <header class="vhero"><div class="wrap">
-  <h1>Thư viện đề</h1>
+  <h1 id="libH1"></h1>
+  <p id="libNote" class="hkday" hidden></p>
   <p style="margin-top:12px;font-size:18px;opacity:.92;max-width:42em">Luyện đề mẫu, luyện đề VIP, hoặc thi thử trực tuyến với đề mới rút theo ma trận mỗi lần thi. Mỗi đề đều ghi rõ em đã thi hay chưa, kèm điểm cao nhất và số lần đã làm.</p>
   <div class="cats" id="cats"></div>
   <p style="margin-top:16px" id="vipStatus"></p>
@@ -409,7 +414,7 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
 <main id="v-pay" class="view">
  <section class="band"><div class="wrap">
   <h2>Nâng cấp tài khoản VIP</h2>
-  <p class="small" style="margin-top:6px">Tài khoản VIP làm được mọi đề VIP và thi thử trực tuyến với đề mới theo ma trận mỗi lần thi.</p>
+  <p class="small" style="margin-top:6px">Mỗi gói mở đề VIP và thi thử trực tuyến của loại đề ghi trên gói: đề học kỳ, đề tốt nghiệp, hoặc cả hai.</p>
   <div id="payState"></div>
   <div id="payPlans" class="plans"></div>
   <div id="payBox"></div>
@@ -426,7 +431,7 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
     <h3>Phân loại tài khoản</h3>
     <div class="roles">
      <div><span class="role admin">Quản trị</span><p class="small">Thầy cô quản lý app: phân loại tài khoản, đăng và xóa đề, làm được mọi đề. Gồm các email Gmail ghi trong file firebase-config.js và trong Quy tắc bảo mật Firestore.</p></div>
-     <div><span class="role vip">★ VIP</span><p class="small">Học sinh làm được cả đề thi mẫu và đề thi VIP. Thầy cô nâng cấp ngay bên dưới.</p></div>
+     <div><span class="role vip">★ VIP</span><p class="small">Học sinh làm được đề mẫu, thêm đề VIP và thi thử của loại đề đã mở: Học kỳ, Tốt nghiệp hoặc cả hai. Nâng bằng tay thì hạn mặc định là 30 ngày, thầy cô sửa được ở ô ngày; để trống là không thời hạn.</p></div>
      <div><span class="role std">Thông thường</span><p class="small">Mặc định khi học sinh đăng nhập lần đầu: làm đề thi mẫu, luyện tập, sổ lỗi sai.</p></div>
     </div>
     <p class="small" style="margin:14px 0 10px">Gõ tên, email hoặc để trống để xem học sinh đã đăng nhập vào app, rồi chọn loại tài khoản cho từng em.</p>
@@ -457,8 +462,8 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
   <h4 style="margin-top:22px">Lịch sử thu <span class="small" id="paySum"></span></h4>
   <div id="payHist"></div>
   <h4 style="margin-top:22px">Gói VIP và tài khoản nhận tiền</h4>
-  <p class="small">Mỗi gói chỉ điền một trong hai ô: số ngày, hoặc dùng đến hết ngày nào. Gói để trống giá thì học sinh không thấy. Để trống hết giá thì trang nâng cấp tự ẩn.</p>
-  <div style="overflow-x:auto"><table class="ltx" id="payTab" style="width:100%;min-width:560px"></table></div>
+  <p class="small">Mỗi gói mở đề VIP và thi thử của đúng loại đề thầy chọn. Mỗi gói chỉ điền một trong hai ô: số ngày, hoặc dùng đến hết ngày nào. Gói để trống giá thì học sinh không thấy. Muốn giảm giá thì điền ô Giá giảm; hết ngày giảm, gói tự về giá gốc. Để trống hết giá thì trang nâng cấp tự ẩn.</p>
+  <div style="overflow-x:auto"><table class="ltx" id="payTab" style="width:100%;min-width:1190px"></table></div>
   <div class="two" style="margin-top:10px">
    <label class="small">Ngân hàng<select id="pyBank" style="width:100%"></select></label>
    <label class="small">Số tài khoản<input id="pyAcc" inputmode="text" autocomplete="off" style="width:100%"></label>
@@ -497,9 +502,13 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
   <p class="small">Dùng cho đề mẫu, đề thi thử và các đề thuộc Học kỳ 1, Học kỳ 2. Cấu trúc đề tốt nghiệp THPT cố định theo quy định của Bộ nên không chỉnh ở đây.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn alt" id="hkA">Giống đề tốt nghiệp (12 – 4 – 6)</button><button class="btn alt" id="hkB">Có tự luận 3 điểm (Công văn 7991)</button></div>
   <div style="overflow-x:auto;margin-top:10px"><table class="ltx" id="hkTab"></table></div>
-  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;align-items:center"><label class="small">Chấm câu Đúng/Sai <select id="hkDs" style="min-height:44px"><option value="bac">Theo bậc như đề tốt nghiệp (0,1 – 0,25 – 0,5 – 1)</option><option value="deu">Mỗi ý đúng được điểm bằng nhau</option></select></label><label class="small">Thời gian (phút) <input id="hkMin" type="number" min="5" max="180" style="width:80px"></label></div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;align-items:center"><label class="small">Chấm câu Đúng/Sai <select id="hkDs" style="max-width:100%;min-height:44px"><option value="bac">Theo bậc như đề tốt nghiệp (0,1 – 0,25 – 0,5 – 1)</option><option value="deu">Mỗi ý đúng được điểm bằng nhau</option></select></label><label class="small">Thời gian (phút) <input id="hkMin" type="number" min="5" max="180" style="width:80px"></label></div>
   <p class="small" id="hkSum" style="margin-top:8px"></p>
-  <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="btn" id="hkSave">Lưu cấu trúc</button><span class="small" id="hkMsg"></span></div>
+  <h4 style="margin-top:18px">Lịch thi học kỳ</h4>
+  <p class="small">Hiện ở trang chủ và trang Đề học kỳ, kèm số ngày còn lại. Qua ngày thi thì tự ẩn.</p>
+  <div class="two" style="margin-top:8px"><label class="small">Tên kỳ thi<input id="hkExName" maxlength="120" style="width:100%"></label><label class="small">Ngày thi<input id="hkExDate" type="date" style="width:100%"></label></div>
+  <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="btn alt" id="hkExSave">Lưu lịch thi</button><span class="small" id="hkExMsg"></span></div>
+  <div style="display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap"><button class="btn" id="hkSave">Lưu cấu trúc</button><span class="small" id="hkMsg"></span></div>
  </div>
  <div class="card" style="margin-top:24px">
   <h3>Thi thử trực tuyến (★ VIP): ma trận đề</h3>
@@ -636,7 +645,7 @@ const byId=id=>allQ().find(q=>q.id===id)||((exam&&exam.qs)||[]).find(q=>q.id===i
 
 /* ===== Tài khoản (đăng nhập Google qua Firebase), VIP, đồng bộ ===== */
 let siteCfg={};
-const acc={db:null,auth:null,user:null,uid:null,email:"",name:"",admin:false,pro:false,ready:false,canSave:false};
+const acc={db:null,auth:null,user:null,uid:null,email:"",name:"",admin:false,pro:false,sc:{},past:{},ready:false,canSave:false};
 let vipExams=[],vipErr="",syncT=null,syncing=false,vipUnsub=null,subs=[];
 function queueSync(){if(!acc.db||!acc.uid||!acc.canSave)return;clearTimeout(syncT);syncT=setTimeout(pushState,1500)}
 async function pushState(){
@@ -651,7 +660,11 @@ async function pullState(){
   else if(!s.metadata.fromCache&&load(K.at,0))queueSync();
  }catch(e){}
 }
-const hasPro=()=>acc.admin||acc.pro;
+/* Hai quyền VIP riêng: hk = đề học kỳ 1 và 2, tn = đề tốt nghiệp. hasPro() = có ít nhất một quyền; hasPro(kỳ thi) = đúng quyền của kỳ thi đó */
+const SC={hk:"Học kỳ",tn:"Tốt nghiệp"},SK=Object.keys(SC),PSC={hk:["hk"],tn:["tn"],all:["hk","tn"]},PSN={hk:"Đề học kỳ 1 và 2",tn:"Đề tốt nghiệp THPT",all:"Đề học kỳ và tốt nghiệp"};
+const scOf=f=>f==="tn"?"tn":"hk";
+const hasPro=f=>acc.admin||(f?acc.sc[scOf(f)]!==undefined:acc.pro);
+const scName=L=>L.length>1?"★ VIP":"★ VIP "+SC[L[0]];
 const ROLE={admin:"Quản trị",vip:"★ VIP",std:"Thông thường"};
 const role=()=>acc.admin?"admin":acc.pro?"vip":"std";
 function drawAcct(){
@@ -660,7 +673,7 @@ function drawAcct(){
  else if(!acc.auth){a.textContent="Chưa kết nối máy chủ";}
  else if(!acc.uid){const b=document.createElement("button");b.textContent="Đăng nhập bằng Google";b.onclick=signIn;a.appendChild(b)}
  else{const n=document.createElement("span");n.textContent=acc.name||"Học sinh";a.appendChild(n);
-  const r=role(),t=document.createElement("span");t.className="role "+r;t.textContent=ROLE[r];a.appendChild(t);
+  const r=role(),t=document.createElement("span");t.className="role "+r;t.textContent=r==="vip"?scName(Object.keys(acc.sc)):ROLE[r];a.appendChild(t);
   const o=document.createElement("button");o.className="out";o.textContent="Đăng xuất";o.onclick=()=>acc.auth.signOut();a.appendChild(o)}
  $("navAdmin").hidden=$("navBank").hidden=!acc.admin;
 }
@@ -675,8 +688,12 @@ async function signIn(){
 }
 function subscribeVip(){
  if(vipUnsub){vipUnsub();vipUnsub=null}
- const q=hasPro()?acc.db.collection("vip"):acc.db.collection("vip").where("tier","==","free");
- const full=hasPro();vipUnsub=q.onSnapshot(s=>{vipErr="";vipFull=full&&!s.metadata.fromCache;vipExams=s.docs.map(d=>Object.assign({id:d.id},d.data()));if(cur==="vip")drawVip();if(cur==="bank")drawBank();if(cur==="matrix")drawMatrix();if(cur==="admin")drawAdmin()},e=>{vipErr="Không tải được danh sách đề lúc này.";if(cur==="vip")drawVip()});
+ const C=acc.db.collection("vip"),full=hasPro("hk1")&&hasPro("tn"),free=C.where("tier","==","free");
+ // Quy tắc bảo mật chỉ cho đọc đúng loại đề của gói, nên mỗi loại là một truy vấn riêng
+ const Q=full?[C]:hasPro("hk1")?[free,C.where("fmt","==","hk1"),C.where("fmt","==","hk2")]:hasPro("tn")?[free,C.where("fmt","==","tn")]:[free],got=Q.map(()=>[]);
+ const redraw=()=>{if(cur==="vip")drawVip();if(cur==="bank")drawBank();if(cur==="matrix")drawMatrix();if(cur==="admin")drawAdmin()};
+ const U=Q.map((q,i)=>q.onSnapshot(s=>{vipErr="";vipFull=full&&!s.metadata.fromCache;got[i]=s.docs.map(d=>Object.assign({id:d.id},d.data()));vipExams=[...new Map(got.flat().map(v=>[v.id,v])).values()];redraw()},e=>{vipErr="Không tải được danh sách đề lúc này.";if(cur==="vip")drawVip()}));
+ vipUnsub=()=>U.forEach(f=>f());
 }
 function initAccount(){
  const C=window.FIREBASE_CONFIG;
@@ -692,7 +709,7 @@ function initAccount(){
  acc.auth.onAuthStateChanged(u=>{
   subs.forEach(f=>f());subs=[];userDir=null;
   acc.user=u;acc.uid=u?u.uid:null;acc.email=u&&u.email?u.email.toLowerCase():"";acc.name=u?(u.displayName||u.email||""):"";
-  acc.admin=!!(u&&u.emailVerified&&ADM.includes(acc.email));acc.pro=false;proIds=[];proInfo={};myPro=null;watchPayUser();
+  acc.admin=!!(u&&u.emailVerified&&ADM.includes(acc.email));acc.pro=false;acc.sc={};proIds=[];proInfo={};myPro=null;watchPayUser();
   acc.ready=true;acc.canSave=!!u;refresh();subscribeVip();
   if(!u)return;
   acc.db.doc("users/"+u.uid).set({name:acc.name,email:acc.email,last:Date.now()},{merge:true}).catch(()=>{});
@@ -782,10 +799,12 @@ function bindQ(box,q,get,set,locked){
 
 /* ===== Điều hướng ===== */
 const views=["home","exam","result","practice","matrix","bank","vip","pay","admin"];
+/* Trang đề dùng chung khung v-vip: "hk" = đề học kỳ, "tn" = đề tốt nghiệp */
 function go(v){
+ if(v==="hk"||v==="tn"){if(libS!==v){libS=v;libK="all";libF="all"}if(scOf(mockF)!==v)mockF=v==="tn"?"tn":"hk1";v="vip"}
  if(v==="admin"&&!acc.admin)v="home";if(v==="bank"&&!acc.admin)v="matrix";
  views.forEach(x=>$("v-"+x).classList.toggle("on",x===v));
- document.querySelectorAll("nav.top button").forEach(b=>b.setAttribute("aria-current",b.dataset.go===v));
+ document.querySelectorAll("nav.top button").forEach(b=>b.setAttribute("aria-current",b.dataset.go===(v==="vip"?libS:v)));
  document.querySelector("nav.top").hidden=v==="exam";$("siteFoot").classList.toggle("off",v==="exam");
  cur=v;scrollTo(0,0);
  if(v==="home")drawHome();if(v==="practice")drawPractice();if(v==="bank")drawBank();if(v==="matrix")drawMatrix();if(v==="pay")drawPay();if(v==="vip")drawVip();if(v==="admin")drawAdmin();
@@ -807,7 +826,7 @@ function drawHome(){
  $("homeFmt").innerHTML=FKEYS.map(k=>`<button class="chip" data-hf="${k}" aria-pressed="${homeF===k}">${FMT[k]}</button>`).join("");
  $("shInfo").textContent=`${R.min} phút · ${ruleN(R)} câu`;$("shTot").textContent=`Tổng ${fmtNum(tot)} điểm`;$("shNote").textContent=homeF==="tn"?"Đúng cấu trúc đề của Bộ GD&ĐT":"Theo cấu trúc đề học kỳ thầy cô đặt";
  $("parts").innerHTML=PS.map(([t,c],i)=>`<div class="part"><b>Phần ${ROMAN[i]}. ${TYPES[t]}</b><span>${R.n[t]} câu · ${fmtNum(R.n[t]*R.p[t])} điểm</span><div class="bar"><i style="width:${R.n[t]*R.p[t]/tot*100}%;background:${c}"></i></div><small>${howPts(t,R)}</small></div>`).join("");
- applyCfg();
+ applyCfg();hkNote();
  const H=load(K.hist,[]);
  const F=H;
  const best=F.length?Math.max(...F.map(h=>h.score)):0, avg=F.length?F.reduce((s,h)=>s+h.score,0)/F.length:0;
@@ -843,7 +862,9 @@ function buildExam(){
 }
 /* Mỗi bài thi giữ riêng một bản cách chấm, thầy cô đổi cấu trúc giữa chừng không ảnh hưởng bài đang làm */
 function newExam(o){const R=JSON.parse(JSON.stringify(rule(o.fmt))),dur=(o.min||R.min)*60;delete o.min;return Object.assign({rule:R,ans:{},flags:{},i:0,start:Date.now(),dur,left:dur,done:false},o)}
-const fixedIds=f=>{const R=rule(f),ids=[];PARTS.forEach(([t])=>BASE.filter(q=>q.set===f&&q.type===t).slice(0,R.n[t]).forEach(q=>ids.push(q.id)));return ids};
+/* Câu xếp trước trong đề mẫu Học kỳ 1 để đề khớp ma trận Sở GDĐT Cần Thơ */
+const FIX1=["hk1-tn1","hk1-tn2","hk1-tn3","hk1-tn13","hk1-tn14","hk1-tn15","hk1-tn16","hk1-tn17","hk1-tn18","hk1-tn19","hk1-tn11","hk1-tn12","hk1-ds5","hk1-ds6","hk1-ds7","hk1-ds8","hk1-tl7","hk1-tl1","hk1-tl3","hk1-tl8","hk1-tl5","hk1-tl4"],fixAt=q=>{const i=FIX1.indexOf(q.id);return i<0?99:i};
+const fixedIds=f=>{const R=rule(f),ids=[];PARTS.forEach(([t])=>BASE.filter(q=>q.set===f&&q.type===t).sort((a,b)=>fixAt(a)-fixAt(b)).slice(0,R.n[t]).forEach(q=>ids.push(q.id)));return ids};
 const buildFixed=f=>newExam({ids:fixedIds(f),title:"Đề mẫu "+FMT[f]+" số 01",key:"mau-"+f,fmt:f});
 function begin(make){
  const fresh=()=>{exam=make();save(K.exam,exam);openExam()};
@@ -851,7 +872,7 @@ function begin(make){
 }
 function startExam(){begin(buildExam)}
 function startVip(id){
- const v=vipExams.find(x=>x.id===id);if(!v||(v.tier!=="free"&&!hasPro()))return;
+ const v=vipExams.find(x=>x.id===id);if(!v||(v.tier!=="free"&&!hasPro(fmtOf(v))))return;
  const qs=(Array.isArray(v.questions)?v.questions:[]).filter(q=>!validQ(q)).map(q=>Object.assign({},q,{id:"vip:"+id+":"+q.id}));
  if(!qs.length)return;
  const order=[];PARTS.forEach(([t])=>qs.filter(q=>q.type===t).forEach(q=>order.push(q.id)));
@@ -891,8 +912,8 @@ $("bSubmit").onclick=()=>{
  const left=exam.ids.filter(id=>!answered(byId(id),exam.ans[id])).length;
  ask("Nộp bài?",left?`Em còn ${left} câu chưa trả lời. Sau khi nộp sẽ không sửa được bài.`:"Em đã trả lời tất cả các câu. Sau khi nộp sẽ không sửa được bài.","Nộp bài",finish);
 };
-$("bStart").onclick=()=>{if(biHidden("mau-"+homeF))go("vip");else begin(()=>buildFixed(homeF))};
-$("bMock").onclick=()=>{libCat="mock";mockF=homeF;libF="all";go("vip")};
+$("bStart").onclick=()=>{if(biHidden("mau-"+homeF)){libCat="mau";go(scOf(homeF))}else begin(()=>buildFixed(homeF))};
+$("bMock").onclick=()=>{libCat="mock";mockF=homeF;libF="all";go(scOf(homeF))};
 $("bResume").onclick=()=>{if(exam&&!exam.done)openExam()};
 
 /* Câu tự luận đã nộp nhưng em chưa tự chấm */
@@ -1339,7 +1360,7 @@ $("texSave").onclick=()=>{
  const doc={title,fmt:$("texFmt").value,tier:vip?"vip":"free",desc:$("texDesc").value.trim(),minutes:Math.max(5,Math.min(180,+$("texMin").value||90)),groups:texData.groups,
   questions:texData.ok.map(q=>{const c=Object.assign({},q);delete c.n;return c}),at:Date.now()};if(dest==="kho"){doc.kho=true;doc.hidden=true}
  const kb=Math.round(new Blob([JSON.stringify(doc)]).size/1024);if(kb>950){m.classList.add("bad");m.textContent=`Đề quá lớn (${kb} KB, tối đa khoảng 950 KB) vì có nhiều ảnh. Thầy cô giảm kích thước hoặc số ảnh rồi thử lại.`;return}
- const run=async()=>{try{await acc.db.doc("vip/"+id).set(doc);m.classList.add("ok");m.textContent=(dest==="kho"?`Đã đưa ${doc.questions.length} câu của "${title}" vào Ngân hàng câu hỏi (kho riêng). Học sinh không thấy đề này, câu hỏi được dùng cho thi thử trực tuyến.`:`Đã lưu ${vip?"đề VIP":"đề thi mẫu"} "${title}" với ${doc.questions.length} câu. Đề đã hiện trong Thư viện đề.`)}catch(e){m.classList.add("bad");m.textContent="Chưa lưu được: "+((e&&e.message)||"lỗi không rõ")}};
+ const run=async()=>{try{await acc.db.doc("vip/"+id).set(doc);m.classList.add("ok");m.textContent=(dest==="kho"?`Đã đưa ${doc.questions.length} câu của "${title}" vào Ngân hàng câu hỏi (kho riêng). Học sinh không thấy đề này, câu hỏi được dùng cho thi thử trực tuyến.`:`Đã lưu ${vip?"đề VIP":"đề thi mẫu"} "${title}" với ${doc.questions.length} câu. Đề đã hiện trong trang Đề ${SC[scOf($("texFmt").value)].toLowerCase()}.`)}catch(e){m.classList.add("bad");m.textContent="Chưa lưu được: "+((e&&e.message)||"lỗi không rõ")}};
  if(vipExams.some(v=>v.id===id))ask("Ghi đè đề cũ?",`Đã có đề mã "${id}". Lưu sẽ thay toàn bộ nội dung đề đó bằng đề trong file.`,"Ghi đè",run);else run();
 };
 /* ===== Sửa đề đã lưu ===== */
@@ -1433,7 +1454,7 @@ function drawBuiltin(){const va=$("vipAdminList");if(!va||!acc.admin)return;
   const b=document.createElement("button");b.className="btn alt";b.dataset.bi=k;b.textContent=biHidden(k)?"Hiện lại":"Ẩn đề";d.appendChild(b);va.appendChild(d)})}
 $("vipAdminList").addEventListener("click",async e=>{const b=e.target.closest("[data-bi]");if(!b||!acc.db||!acc.admin)return;const k=b.dataset.bi;b.disabled=true;
  try{await acc.db.doc("meta/settings").set({hide:{[k]:!biHidden(k)}},{merge:true})}catch(err){b.textContent="Lỗi, thử lại"}b.disabled=false});
-function applyCfg(){$("bStart").textContent=biHidden("mau-"+homeF)?"Vào Thư viện đề":`Thi đề mẫu ${FMT[homeF]} (${rule(homeF).min} phút)`;if(cur==="admin")drawHk()}
+function applyCfg(){$("bStart").textContent=biHidden("mau-"+homeF)?`Vào trang Đề ${SC[scOf(homeF)].toLowerCase()}`:`Thi đề mẫu ${FMT[homeF]} (${rule(homeF).min} phút)`;if(cur==="admin")drawHk()}
 $("vipAdminList").addEventListener("click",async e=>{const b=e.target.closest("[data-vhide]");if(!b||!acc.db||!acc.admin)return;const v=vipExams.find(x=>x.id===b.dataset.vhide);if(!v)return;
  b.disabled=true;try{await acc.db.doc("vip/"+v.id).set({hidden:!v.hidden},{merge:true})}catch(err){b.textContent="Lỗi, thử lại"}b.disabled=false});
 /* ===== Chân trang ===== */
@@ -1478,6 +1499,11 @@ const MOCK_KEY="thi-thu";
 let mockF="tn";
 const mockKey=f=>MOCK_KEY+"-"+f;
 /* Ma trận mặc định của mỗi kỳ thi lấy theo đề mẫu cài sẵn */
+/* Ma trận cuối kì 1 Toán 12 năm học 2026 - 2027 của Sở GDĐT Cần Thơ: số câu theo dạng và chủ đề */
+const CT={tn:{"Hàm số – Đạo hàm":3,"Vectơ và hệ tọa độ":7,"Thống kê":2},ds:{"Hàm số – Đạo hàm":3,"Vectơ và hệ tọa độ":1},tl:{"Hàm số – Đạo hàm":3,"Vectơ và hệ tọa độ":2,"Thống kê":1},tuluan:{}};
+const ctSum=(k,tp)=>tp?PARTS.reduce((a,[t])=>a+(CT[t][tp]||0),0):Object.values(CT[k]).reduce((a,b)=>a+b,0);
+/* Chỉ áp dụng khi cấu trúc và số câu từng chủ đề của Học kỳ 1 còn đúng ma trận này */
+const isCT=c=>c.fmt==="hk1"&&PARTS.every(([t])=>(+c.ty[t]||0)===ctSum(t))&&TOPICS.every(tp=>(+c.tp[tp]||0)===ctSum(null,tp));
 function MXT(f){const o={};fixedIds(f).forEach(id=>{const t=BASE.find(q=>q.id===id).topic;o[t]=(o[t]||0)+1});return o}
 function mockCfg(f){const m=(siteCfg.mocks||{})[f]||{},R=rule(f);
  return {fmt:f,minutes:R.min,bank:m.bank!==false,exams:m.exams!==false,mixQ:m.mixQ!==false,mixO:m.mixO!==false,tp:Object.assign({},m.tp||MXT(f)),ty:Object.assign({},R.n)}}
@@ -1531,13 +1557,13 @@ function mockPick(cfg,pool){
  /* Bỏ đơn vị gồm toàn câu trùng; nhóm trùng một phần vẫn giữ nhưng không ra cùng đề với bản kia */
  PARTS.forEach(([t])=>mockUnits(pool.qs,t).forEach(u=>{if(u.ids.every(i=>K.get(i).dup))return;u.t=t;const x=K.get(u.ids[0]);u.g=x.q.group||"";u.gk=x.gk;u.ks=u.ids.map(i=>K.get(i).k);all.push(u)}));
  const free=(u,S)=>!u.ks.some(k=>S.has(k))&&(!u.gk||!S.has("G"+u.gk)||S.get("G"+u.gk)===u.g),mark=(u,S)=>{u.ks.forEach(k=>S.set(k,1));if(u.gk)S.set("G"+u.gk,u.g)};
- const tyTot=PARTS.reduce((a,[t])=>a+(+cfg.ty[t]||0),0);
+ const tyTot=PARTS.reduce((a,[t])=>a+(+cfg.ty[t]||0),0),ct=isCT(cfg);
  let best=null;
  for(let k=0;k<300;k++){
-  const ty=Object.assign({},cfg.ty),tp=Object.assign({},cfg.tp),parts={},used=new Set(),S=new Map();let n=0;
-  PARTS.forEach(([t])=>parts[t]=[]);
+  const ty=Object.assign({},cfg.ty),tp=Object.assign({},cfg.tp),parts={},used=new Set(),S=new Map(),cl={};let n=0;
+  PARTS.forEach(([t])=>{parts[t]=[];cl[t]=Object.assign({},CT[t])});
   let U=shuffle(all);if(k%2)U=U.sort((a,b)=>b.ids.length-a.ids.length);
-  U.forEach(u=>{const z=u.ids.length;if((ty[u.t]||0)>=z&&(tp[u.topic]||0)>=z&&free(u,S)){mark(u,S);ty[u.t]-=z;tp[u.topic]-=z;n+=z;parts[u.t].push(u.ids);used.add(u)}});
+  U.forEach(u=>{const z=u.ids.length;if((ty[u.t]||0)>=z&&(tp[u.topic]||0)>=z&&(!ct||(cl[u.t][u.topic]||0)>=z)&&free(u,S)){mark(u,S);cl[u.t][u.topic]-=z;ty[u.t]-=z;tp[u.topic]-=z;n+=z;parts[u.t].push(u.ids);used.add(u)}});
   if(!best||n>best.n)best={n,ty,tp,parts,used,S};
   if(n===tyTot)break}
  const {ty,tp,parts,used,S}=best,short=[];
@@ -1559,20 +1585,20 @@ function buildMock(f){
  const qs=ids.map(id=>{let q=Object.assign({},src[id],{id:"mx:"+id});if(cfg.mixO&&q.type==="tn")q=mixTN(q);return q});
  return newExam({ids:qs.map(q=>q.id),qs,groups:pool.G,mock:true,key:mockKey(f),fmt:f,title:"Thi thử trực tuyến · "+FMT[f]})}
 function startMock(f){
- if(!acc.uid||!hasPro())return;
+ if(!acc.uid||!hasPro(f))return;
  const cfg=mockCfg(f),p=mockPick(cfg,mockPool(cfg));
  if(!p.ids.length){ask("Chưa tạo được đề","Ngân hàng chưa có câu hỏi phù hợp với ma trận. Em hãy báo thầy cô.","Đã hiểu",()=>{});return}
  ask("Bắt đầu thi thử?",`Đề ${FMT[f]} gồm ${p.ids.length} câu, làm trong ${cfg.minutes} phút. Đồng hồ chạy liên tục kể cả khi em đóng trang, hết giờ bài tự nộp. Mỗi lần thi là một đề mới.`,"Bắt đầu thi",()=>begin(()=>buildMock(f)));
 }
 function mockTotal(c){return PARTS.reduce((a,[t])=>a+(+c.ty[t]||0),0)}
 function drawMockPanel(L){
- const f=mockF,cfg=mockCfg(f),ok=acc.uid&&hasPro(),st=status(mockKey(f)),H=st.H;
+ const f=mockF,cfg=mockCfg(f),ok=acc.uid&&hasPro(f),st=status(mockKey(f)),H=st.H;
  const best=H.length?H.reduce((m,h)=>h.score>m.score?h:m,H[0]):null;
- let h=`<div class="filters" style="grid-column:1/-1;margin-top:0">${FKEYS.map(k=>`<button class="chip" data-mkf="${k}" aria-pressed="${k===f}">${FMT[k]}</button>`).join("")}</div><div class="vcard vip ${ok?"":"lock"}" style="grid-column:1/-1"><div class="meta"><span class="badge vip">★ VIP</span><span class="tag">${mockTotal(cfg)} câu</span><span class="tag">${cfg.minutes} phút</span><span class="tag">Đề mới mỗi lần thi</span></div>
+ let h=`<div class="filters" style="grid-column:1/-1;margin-top:0">${(libS==="tn"?[]:FKEYS.filter(k=>k!=="tn")).map(k=>`<button class="chip" data-mkf="${k}" aria-pressed="${k===f}">${FMT[k]}</button>`).join("")}</div><div class="vcard vip ${ok?"":"lock"}" style="grid-column:1/-1"><div class="meta"><span class="badge vip">★ VIP</span><span class="tag">${mockTotal(cfg)} câu</span><span class="tag">${cfg.minutes} phút</span><span class="tag">Đề mới mỗi lần thi</span></div>
  <h3>Thi thử ${FMT[f]} theo ma trận đề</h3>
  <p class="small">Mỗi lần thi, app rút câu hỏi từ ngân hàng đề theo đúng ma trận thầy cô đặt, nên ngân hàng càng nhiều câu thì các đề càng khác nhau. Câu hỏi và phương án được trộn. Thi như thật: đồng hồ chạy liên tục kể cả khi em đóng trang, hết giờ bài tự nộp; nộp xong mới xem được đáp án và lời giải.</p>
  ${best?`<p class="res">Điểm cao nhất <b>${esc(fmtNum(best.score))}/${esc(best.max||10)}</b> · ${H.length} lần thi · lần gần nhất ${esc(H[H.length-1].date)}</p>`:""}
- <div><button class="btn ${ok?"acc":"alt"}" id="mockGo" ${ok?"":"disabled"}>${!ok?"Cần tài khoản VIP":st.s==="doing"?"Làm tiếp bài thi thử":"Tạo đề và bắt đầu thi"}</button></div></div>`;
+ <div><button class="btn ${ok?"acc":"alt"}" id="mockGo" ${ok?"":"disabled"}>${!ok?"Cần VIP "+SC[scOf(f)]:st.s==="doing"?"Làm tiếp bài thi thử":"Tạo đề và bắt đầu thi"}</button>${!ok&&!acc.admin&&planKeys().length?` <button class="btn acc" data-go="pay">★ Xem gói VIP</button>`:""}</div></div>`;
  if(H.length)h+=`<div class="vcard" style="grid-column:1/-1"><h3>Lịch sử thi thử ${FMT[f]} của em</h3><ul class="hist">${H.slice().reverse().slice(0,10).map(x=>`<li><span>${esc(x.date)} · ${esc(x.mins)} phút</span><b>${esc(fmtNum(x.score))}/${esc(x.max||10)}</b></li>`).join("")}</ul></div>`;
  h+=`<div class="vcard" style="grid-column:1/-1"><h3>Ma trận đề ${FMT[f]}</h3><p class="small">${mtNote(f)}</p>${matrixHTML(f)}</div>`;
  L.innerHTML=h;
@@ -1587,9 +1613,15 @@ let hkDirty=false;
 const hkFill=R=>{$("hkTab").innerHTML=`<tr><th>Phần</th><th>Số câu</th><th>Điểm mỗi câu</th><th>Cộng</th></tr>`+PARTS.map(([t])=>`<tr><td>${TYPES[t]}</td><td><input type="number" min="0" max="40" data-hn="${t}" value="${R.n[t]}" style="width:70px" aria-label="Số câu ${TYPES[t]}"></td><td><input data-hp="${t}" inputmode="decimal" value="${fmtNum(R.p[t])}" style="width:80px" aria-label="Điểm mỗi câu ${TYPES[t]}"></td><td data-hs="${t}"></td></tr>`).join("");$("hkDs").value=R.ds;$("hkMin").value=R.min;hkCheck()};
 function hkRead(){const R={n:{},p:{},ds:$("hkDs").value,min:Math.max(5,Math.min(180,+$("hkMin").value||90))};PARTS.forEach(([t])=>{R.n[t]=Math.max(0,Math.min(40,parseInt($("hkTab").querySelector(`[data-hn="${t}"]`).value)||0));R.p[t]=Math.max(0,parseFloat($("hkTab").querySelector(`[data-hp="${t}"]`).value.replace(",","."))||0)});return R}
 function hkCheck(){const R=hkRead(),t=ruleP(R);PARTS.forEach(([k])=>$("hkTab").querySelector(`[data-hs="${k}"]`).textContent=fmtNum(R.n[k]*R.p[k]));const ok=Math.abs(t-10)<.001;$("hkSum").innerHTML=ok?`<span style="color:var(--ok)">Tổng đúng 10 điểm, ${ruleN(R)} câu.</span>`:`<span style="color:var(--bad)">Tổng đang là ${fmtNum(t)} điểm. Thầy chỉnh cho đủ 10 điểm rồi mới lưu được.</span>`;$("hkSave").disabled=!ok}
-function drawHk(){if(!hkDirty&&$("hkTab"))hkFill(rule("hk1"))}
+function drawHk(){if(!hkExDirty){const x=siteCfg.hkExam||HKEX0;$("hkExName").value=x.name||"";$("hkExDate").value=x.date||""}if(!hkDirty&&$("hkTab"))hkFill(rule("hk1"))}
 const hkTouch=()=>{hkDirty=true;$("hkMsg").textContent="Chưa lưu";hkCheck()};
-$("hkCard").addEventListener("input",hkTouch);
+$("hkCard").addEventListener("input",e=>{if(e.target.id.startsWith("hkEx")){hkExDirty=true;$("hkExMsg").textContent="Chưa lưu"}else hkTouch()});
+/* Lịch thi học kỳ: meta/settings.hkExam {name,date}; chưa lưu thì dùng HKEX0 */
+const HKEX0={name:"Thi học kỳ 1 môn Toán, Sở GDĐT Cần Thơ",date:"2026-12-28"};let hkExDirty=false;
+function hkNote(){const x=siteCfg.hkExam||HKEX0,n=x.date?Math.round((Date.parse(x.date)-Date.parse(isoDay(Date.now())))/DAY):-1,on=!!x.name&&n>=0;
+ const t=on?`${x.name}: ${dmy(endDay(x.date))}, ${n?`còn ${n} ngày`:"hôm nay thi, chúc em làm bài tốt!"}`:"";
+ [["homeNote",on],["libNote",on&&libS==="hk"]].forEach(([id,v])=>{$(id).hidden=!v;$(id).textContent=t})}
+$("hkExSave").onclick=async()=>{const x={name:$("hkExName").value.trim(),date:$("hkExDate").value},M=$("hkExMsg");M.textContent="Đang lưu…";try{await acc.db.doc("meta/settings").set({hkExam:x},{mergeFields:["hkExam"]});hkExDirty=false;M.textContent=x.name&&x.date?"Đã lưu.":"Đã lưu. Thiếu tên hoặc ngày thì app không hiện lịch thi."}catch(e){M.textContent="Lưu không được: "+(e.message||e)}};
 $("hkA").onclick=()=>{hkFill(RULE_TN);hkTouch()};$("hkB").onclick=()=>{hkFill(RULE_7991);hkTouch()};
 $("hkSave").onclick=async()=>{const R=hkRead();$("hkMsg").textContent="Đang lưu…";try{await acc.db.doc("meta/settings").set({hk:R},{mergeFields:["hk"]});hkDirty=false;$("hkMsg").textContent="Đã lưu. Đề mẫu và đề thi thử học kỳ dùng cấu trúc này từ bây giờ."}catch(e){$("hkMsg").textContent="Lưu không được: "+(e.message||e)}};
 function drawMockAdmin(){
@@ -1616,8 +1648,8 @@ $("mx01").addEventListener("click",()=>{document.querySelectorAll("[data-tp]").f
 $("mxSave").addEventListener("click",async()=>{const m=mxRead(),f=mxF,c={tp:m.tp,bank:m.bank,exams:m.exams,mixQ:m.mixQ,mixO:m.mixO};$("mxSave").disabled=true;$("mxMsg").textContent="Đang lưu…";
  try{await acc.db.doc("meta/settings").set({mocks:{[f]:c}},{mergeFields:["mocks."+f]});mxDirty=false;$("mxMsg").textContent=`Đã lưu ma trận đề ${FMT[f]}.`}catch(e){$("mxMsg").textContent="Lưu không được: "+(e.message||e)}
  $("mxSave").disabled=false});
-function drawVip(){drawVip0();const m=libCat==="mock",H=load(K.hist,[]).filter(h=>String(h.key).startsWith(MOCK_KEY+"-"));
- $("cats").insertAdjacentHTML("beforeend",`<button class="cat vipc" data-cat="mock" aria-pressed="${m}"><b>★ Thi thử trực tuyến</b><small>${hasPro()?(H.length?`Đề mới theo ma trận · em đã thi ${H.length} lần`:"Đề mới theo ma trận mỗi lần thi"):"dành cho tài khoản VIP"}</small></button>`);
+function drawVip(){drawVip0();const m=libCat==="mock",H=load(K.hist,[]).filter(h=>FKEYS.some(f=>scOf(f)===libS&&h.key===mockKey(f)));
+ $("cats").insertAdjacentHTML("beforeend",`<button class="cat vipc" data-cat="mock" aria-pressed="${m}"><b>★ Thi thử trực tuyến</b><small>${hasPro(libS==="tn"?"tn":"hk1")?(H.length?`Đề mới theo ma trận · em đã thi ${H.length} lần`:"Đề mới theo ma trận mỗi lần thi"):"dành cho tài khoản VIP "+SC[libS]}</small></button>`);
  $("libFilter").style.display=m?"none":"";document.querySelector(".legend2").style.display=m?"none":"";
  if(m){$("libTitle").textContent="Thi thử trực tuyến";drawMockPanel($("libList"))}}
 /* ===== Ngân hàng câu hỏi chung: trang Ma trận đề cho mọi người, trang Ngân hàng chỉ cho Quản trị ===== */
@@ -1625,21 +1657,24 @@ let bSrc="all",bTopic="all",bQ="",bShow=40,bOpenQ=new Set(),vipFull=false;
 function bankCount(items){const n={};items.forEach(x=>{if(x.dup)return;const k=x.q.type+"|"+x.q.topic;n[k]=(n[k]||0)+1});return n}
 const statKey=n=>JSON.stringify(Object.keys(n||{}).sort().map(k=>[k,n[k]]));
 /* Tài khoản thường không đọc được đề VIP nên không tự đếm đủ: Quản trị ghi sẵn tổng số câu vào meta/settings */
+let statSent="";
 function syncStat(){
  syncCodes();
  if(!acc.admin||!acc.db||!bankLive||!vipFull)return;
  const n=bankCount(bankAll({hiddenToo:true}).items);if(statKey(n)===statKey(siteCfg.stat))return;
- siteCfg.stat=n;acc.db.doc("meta/settings").set({stat:n},{mergeFields:["stat"]}).catch(()=>{});
+ if(statSent===statKey(n))return;/* mỗi số liệu chỉ ghi một lần, tránh ghi lặp khi máy chủ trả về bản cũ */
+ statSent=statKey(n);siteCfg.stat=n;acc.db.doc("meta/settings").set({stat:n},{mergeFields:["stat"]}).catch(()=>{});
 }
 function matrixHTML(f){
  const c=mockCfg(f),R=rule(f),tot=mockTotal(c),pc=n=>tot?fmtNum(Math.round(n/tot*1000)/10)+"%":"–";
  const rows=TOPICS.filter(t=>+c.tp[t]>0).map(t=>[t,+c.tp[t]]).sort((a,b)=>b[1]-a[1]),sum=rows.reduce((a,r)=>a+r[1],0);
  if(sum<tot)rows.push(["Chủ đề bất kỳ",tot-sum]);
- const tr=(a,h)=>`<tr>${a.map(x=>h?`<th>${x}</th>`:`<td>${x}</td>`).join("")}</tr>`;
- return `<div class="mtgrid"><div style="overflow-x:auto"><table class="ltx num">${tr(["Chủ đề","Số câu","Tỉ lệ số câu"],1)}${rows.map(([t,n])=>tr([esc(t),n,pc(n)])).join("")}${tr(["Cộng",tot,"100%"],1)}</table></div>`+
+ const tr=(a,h)=>`<tr>${a.map(x=>h?`<th>${x}</th>`:`<td>${x}</td>`).join("")}</tr>`,ct=isCT(c),P3=PARTS.filter(([t])=>R.n[t]>0).map(([t])=>t);
+ const left=ct?tr(["Chủ đề",...P3.map(t=>TYPES[t]),"Cộng"],1)+rows.map(([t,n])=>tr([esc(t),...P3.map(k=>CT[k][t]||"–"),n])).join("")+tr(["Cộng",...P3.map(t=>R.n[t]),tot],1):tr(["Chủ đề","Số câu","Tỉ lệ số câu"],1)+rows.map(([t,n])=>tr([esc(t),n,pc(n)])).join("")+tr(["Cộng",tot,"100%"],1);
+ return `<div class="mtgrid"><div style="overflow-x:auto"><table class="ltx num">${left}</table></div>`+
   `<div style="overflow-x:auto"><table class="ltx num">${tr(["Dạng câu","Số câu","Điểm","Cách chấm"],1)}${PARTS.filter(([t])=>R.n[t]>0).map(([t])=>tr([TYPES[t],R.n[t],fmtNum(R.n[t]*R.p[t]),`<span class="small">${howPts(t,R)}</span>`])).join("")}${tr(["Cộng",tot,fmtNum(ruleP(R)),R.min+" phút"],1)}</table></div></div>`;
 }
-const mtNote=f=>f==="tn"?"Số câu và điểm từng phần theo cấu trúc đề của Bộ GD&ĐT. Bộ không công bố số câu cho từng chủ đề; bảng chủ đề dưới đây do thầy cô đặt để luyện tập.":"Số câu, điểm từng phần và chủ đề do thầy cô đặt theo đề học kỳ của trường.";
+const mtNote=f=>f==="tn"?"Số câu và điểm từng phần theo cấu trúc đề của Bộ GD&ĐT. Bộ không công bố số câu cho từng chủ đề; bảng chủ đề dưới đây do thầy cô đặt để luyện tập.":isCT(mockCfg(f))?"Theo ma trận đề kiểm tra cuối kì 1 Toán 12, năm học 2026 - 2027, của Sở GD&ĐT Cần Thơ.":"Số câu, điểm từng phần và chủ đề do thầy cô đặt theo đề học kỳ của trường.";
 let mtF="tn";
 $("bMtFmt").onclick=e=>{const b=e.target.closest("[data-mf]");if(b){mtF=b.dataset.mf;drawMatrix()}};
 function drawMatrix(){
@@ -1718,13 +1753,14 @@ function openQ(id){
 function codeWhere(x){if(!x.o)return x.src;const v=vipExams.find(v=>"lib:"+v.id===x.sk),i=v?v.questions.findIndex(q=>q.id===x.o.id):-1;return x.src+(i>=0?` · Câu ${i+1}`:"")}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cfix]");if(b)openQ(b.dataset.cfix)});
 /* ===== Thanh toán VIP bằng mã QR, Quản trị duyệt =====
-   pay/plans {plans:{p1:{name,price,days,date}},note}  ai cũng đọc
+   pay/plans {plans:{p1:{name,sc,price,sale,saleEnd,days,date}},note}  ai cũng đọc
    pay/bank  {bin,bank,acc,name}                       đăng nhập mới đọc
    orders/<uid>    yêu cầu gần nhất của học sinh: status wait | ok | no
    payments/<id>   lịch sử đã duyệt, chỉ Quản trị
-   pro/<uid>       {pro,at,until}; không có until = VIP không thời hạn */
+   pro/<uid>       {pro,at,sc:{hk,tn}}: hạn riêng của từng quyền, null = không thời hạn, thiếu khóa = không có quyền.
+                   Bản ghi cũ không có sc: until chung cho cả hai quyền */
 const BANKS=[["970425","ABBANK"],["970416","ACB"],["970405","Agribank"],["970409","Bac A Bank"],["970438","BaoViet Bank"],["970454","BVBank"],["970418","BIDV"],["546034","CAKE by VPBank"],["970446","Co-opBank"],["970431","Eximbank"],["970437","HDBank"],["970452","KienlongBank"],["970449","LPBank"],["963369","Liobank"],["970422","MB Bank"],["970414","MBV"],["970426","MSB"],["970428","Nam A Bank"],["970419","NCB"],["970448","OCB"],["970430","PGBank"],["970412","PVcomBank"],["970403","Sacombank"],["970400","SaigonBank"],["970429","SCB"],["970440","SeABank"],["970443","SHB"],["970424","Shinhan Bank"],["970407","Techcombank"],["963388","Timo"],["970423","TPBank"],["546035","Ubank by VPBank"],["970441","VIB"],["970427","VietABank"],["970433","VietBank"],["970436","Vietcombank"],["970415","VietinBank"],["970406","Vikki Bank"],["970432","VPBank"]];
-const PLAN0={p1:{name:"1 tháng",price:0,days:30,date:""},p2:{name:"3 tháng",price:0,days:90,date:""},p3:{name:"Đến ngày thi tốt nghiệp",price:0,days:0,date:""}};
+const PLAN0={p1:{name:"Gói Học kỳ",sc:"hk",price:29000,sale:19000,saleEnd:"2026-12-28",days:30,date:""},p2:{name:"Gói Tốt nghiệp",sc:"tn",price:39000,days:30,date:""},p3:{name:"Gói Học kỳ + Tốt nghiệp",sc:"all",price:49000,days:30,date:""}};
 let payPlans={},payNote="",payBank=null,payOrder=null,payWait=[],payHist=null,payHistN=20,payPick=null,pyDirty=false,payErr="",proInfo={};
 const DAY=864e5,vnd=n=>(+n||0).toLocaleString("vi-VN")+"đ";
 const ms=t=>!t?0:typeof t==="number"?t:t.toMillis?t.toMillis():0;
@@ -1732,13 +1768,21 @@ const dmy=t=>new Date(t).toLocaleDateString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"
 const dmyh=t=>new Date(t).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit",year:"numeric"});
 const isoDay=t=>new Date(t).toLocaleDateString("en-CA",{timeZone:"Asia/Ho_Chi_Minh"});
 const endDay=d=>/^\d{4}-\d\d-\d\d$/.test(d||"")?Date.parse(d+"T23:59:59+07:00"):0;
-const proOn=d=>!!(d&&d.pro===true&&(!d.until||ms(d.until)>Date.now()));
+/* Hạn của từng quyền: {hk,tn} tính bằng ms, 0 = không thời hạn; bản ghi hết hạn vẫn trả về */
+const proAll=d=>{const o={};if(d&&d.pro===true)SK.forEach(k=>{if(!d.sc)o[k]=ms(d.until);else if(d.sc[k]!==undefined)o[k]=ms(d.sc[k])});return o};
+const proSc=d=>{const o=proAll(d);SK.forEach(k=>{if(o[k]&&o[k]<=Date.now())delete o[k]});return o};
+const proOn=d=>Object.keys(proSc(d)).length>0;
+const scEnds=o=>{const K=SK.filter(k=>o[k]!==undefined),t=k=>o[k]?"đến hết "+dmy(o[k]):"không thời hạn";return K.length===2&&t("hk")===t("tn")?"đề học kỳ và tốt nghiệp "+t("hk"):K.map(k=>`đề ${SC[k].toLowerCase()} ${t(k)}`).join(", ")};
+const planName=n=>/^gói\s/i.test(n)?n:"Gói "+n;
+const planSc=p=>PSC[p.sc]?p.sc:"all";
+/* Giá giảm áp dụng đến hết ngày saleEnd (trống = đến khi thầy bỏ); yêu cầu đã gửi tính theo giá lúc gửi */
+const onSale=(p,t)=>p.sale>0&&p.sale<p.price&&(!p.saleEnd||(t||Date.now())<=endDay(p.saleEnd));
+const cost=(p,t)=>onSale(p,t)?p.sale:p.price,paid=o=>cost(o.terms,ms(o.at)||Date.now());
 const planOk=p=>!!(p&&p.name&&p.price>0&&(p.days>0||endDay(p.date)>Date.now()));
 const planTerm=p=>p.days>0?`${p.days} ngày kể từ khi duyệt`:`dùng đến hết ${dmy(endDay(p.date))}`;
 const planKeys=()=>Object.keys(payPlans).filter(k=>planOk(payPlans[k])).sort();
-/* Hạn mới khi duyệt: cộng nối tiếp hạn cũ, không bao giờ rút ngắn. 0 = không thời hạn */
-function newUntil(p,old,now){if(proOn(old)&&!old.until)return 0;const cur=proOn(old)?ms(old.until):0;
- return p.days>0?Math.max(now,cur)+p.days*DAY:Math.max(cur,endDay(p.date))}
+/* Hạn mới khi duyệt: chỉ cộng vào quyền có trong gói, nối tiếp hạn cũ, không bao giờ rút ngắn */
+function newSc(p,old,now){const o=proSc(old);PSC[planSc(p)].forEach(k=>{if(o[k]===0)return;const c=o[k]||0;o[k]=p.days>0?Math.max(now,c)+p.days*DAY:Math.max(c,endDay(p.date))});return o}
 /* Mã chuyển khoản cố định theo tài khoản, không có ký tự dễ nhầm (0/O, 1/I/L) */
 function payCode(uid){const A="23456789ABCDEFGHJKMNPQRSTUVWXYZ";let a=2166136261,b=5381;for(const c of String(uid)){a=Math.imul(a^c.charCodeAt(0),16777619)>>>0;b=(Math.imul(b,33)^c.charCodeAt(0))>>>0}
  let s="";for(let i=0;i<3;i++){s+=A[a%31];a=Math.floor(a/31)}for(let i=0;i<3;i++){s+=A[b%31];b=Math.floor(b/31)}return "TOAN12 "+s}
@@ -1751,33 +1795,33 @@ function vietQR(bin,acct,amount,note){
 function qrCanvas(text,px){const q=qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount(),k=Math.max(2,Math.floor(px/(n+8))),c=document.createElement("canvas");c.width=c.height=k*(n+8);
  const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.fillStyle="#000";for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect((x+4)*k,(y+4)*k,k,k);return c}
 const bankOk=b=>!!(b&&b.bin&&b.acc&&b.name);
-function vipLine(){return acc.admin?"":acc.pro?(acc.until?`VIP đến hết ${dmy(acc.until)}`:"VIP không thời hạn"):""}
-function payNav(){$("navPay").hidden=acc.admin||!planKeys().length||(acc.pro&&!acc.until)}
+const allForever=()=>SK.every(k=>acc.sc[k]===0);
+function payNav(){$("navPay").hidden=acc.admin||!planKeys().length||allForever()}
 /* Trang học sinh */
 function drawPay(){
  payNav();const S=$("payState"),P=$("payPlans"),B=$("payBox"),K=planKeys();P.innerHTML="";B.innerHTML="";
  const o=payOrder,wait=o&&o.status==="wait";let h="";
  if(acc.admin)h+=`<div class="lockbox"><b>Thầy đang xem thử trang của học sinh.</b> Hãy quét thử mã QR bằng app ngân hàng để chắc tên chủ tài khoản hiện đúng.</div>`;
- else if(acc.pro)h+=`<div class="lockbox"><span class="role vip">★ VIP</span> <b>${acc.until?`Tài khoản của em là VIP đến hết ${dmy(acc.until)}.`:"Tài khoản của em là VIP không thời hạn, em không cần mua thêm."}</b>${acc.until?" Mua thêm gói theo ngày thì thời gian được cộng nối tiếp.":""}</div>`;
- else if(acc.vipEnd)h+=`<div class="lockbox"><b>VIP của em đã hết hạn ngày ${dmy(acc.vipEnd)}.</b> Em chọn gói bên dưới để dùng tiếp.</div>`;
- if(wait)h+=`<div class="lockbox"><h3>Đang chờ thầy duyệt</h3><p style="margin-top:8px">Em đã báo chuyển <b>${vnd(o.terms.price)}</b> cho gói <b>${esc(o.terms.name)}</b>${o.at?` lúc ${dmyh(ms(o.at))}`:""}, nội dung <b>${payCode(acc.uid)}</b>. Khi thầy duyệt, VIP tự mở, em không cần tải lại trang.</p>${payNote?`<p class="small" style="margin-top:6px">${esc(payNote)}</p>`:""}<div class="payact">${zaloBtn()}<button class="btn alt" id="payCancel">Em chưa chuyển khoản, hủy yêu cầu</button></div></div>`;
+ else{if(acc.pro)h+=`<div class="lockbox"><span class="role vip">${scName(Object.keys(acc.sc))}</span> <b>Em đang dùng ${scEnds(acc.sc)}.</b>${allForever()?" Em không cần mua thêm.":" Mua thêm gói cùng loại thì thời gian được cộng nối tiếp."}</div>`;
+  const x=SK.filter(k=>acc.past[k]);if(x.length)h+=`<div class="lockbox"><b>${x.map(k=>`VIP ${SC[k]} của em đã hết hạn ngày ${dmy(acc.past[k])}.`).join(" ")}</b> Em chọn gói bên dưới để dùng tiếp.</div>`}
+ if(wait)h+=`<div class="lockbox"><h3>Đang chờ thầy duyệt</h3><p style="margin-top:8px">Em đã báo chuyển <b>${vnd(paid(o))}</b> cho <b>${esc(planName(o.terms.name))}</b>${o.at?` lúc ${dmyh(ms(o.at))}`:""}, nội dung <b>${payCode(acc.uid)}</b>. Khi thầy duyệt, VIP tự mở, em không cần tải lại trang.</p>${payNote?`<p class="small" style="margin-top:6px">${esc(payNote)}</p>`:""}<div class="payact">${zaloBtn()}<button class="btn alt" id="payCancel">Em chưa chuyển khoản, hủy yêu cầu</button></div></div>`;
  else if(o&&o.status==="no"&&!acc.admin)h+=`<div class="lockbox"><h3>Yêu cầu trước chưa được duyệt</h3><p style="margin-top:8px">${o.reason?"Thầy nhắn: "+esc(o.reason):"Thầy chưa thấy khoản chuyển của em."} Nếu em đã chuyển tiền, hãy liên hệ thầy trước, đừng chuyển lần nữa.</p><div class="payact">${zaloBtn()}</div></div>`;
  S.innerHTML=h;
  if($("payCancel"))$("payCancel").onclick=()=>ask("Hủy yêu cầu này?","Chỉ hủy khi em chưa chuyển khoản. Nếu đã chuyển rồi, em hãy giữ nguyên và chờ thầy duyệt.","Hủy yêu cầu",()=>acc.db.doc("orders/"+acc.uid).delete().catch(()=>{}));
- if(wait||acc.pro&&!acc.until&&!acc.admin)return;
+ if(wait||allForever()&&!acc.admin)return;
  if(!K.length){P.innerHTML=`<p>Hiện chưa mở bán gói VIP. Em hãy liên hệ thầy cô.</p>`;return}
  if(!K.includes(payPick))payPick=null;
- P.innerHTML=K.map(k=>{const p=payPlans[k],no=!(p.days>0)&&acc.pro&&acc.until>=endDay(p.date);
-  return `<button class="plan" data-plan="${esc(k)}" aria-pressed="${payPick===k}" ${no?"disabled":""}><b>${esc(p.name)}</b><span class="price">${vnd(p.price)}</span><small>${no?"VIP của em đã dài hơn gói này":esc(planTerm(p))}</small></button>`}).join("");
+ P.innerHTML=K.map(k=>{const p=payPlans[k],no=!acc.admin&&PSC[planSc(p)].every(k=>acc.sc[k]===0||!(p.days>0)&&acc.sc[k]>=endDay(p.date));
+  return `<button class="plan" data-plan="${esc(k)}" aria-pressed="${payPick===k}" ${no?"disabled":""}><b>${esc(p.name)}</b>${onSale(p)?`<span class="sale">Giảm giá ${Math.round((1-p.sale/p.price)*100)}%${p.saleEnd?` đến hết ${dmy(endDay(p.saleEnd))}`:""}</span>`:""}<span class="price">${vnd(cost(p))}${onSale(p)?` <s>${vnd(p.price)}</s>`:""}</span><small>${PSN[planSc(p)]}</small><small>${no?"VIP của em đã dài hơn gói này":esc(planTerm(p))}</small></button>`}).join("");
  if(!payPick)return;
  if(!acc.uid){B.innerHTML=`<div class="lockbox"><h3>Em đăng nhập trước khi chuyển khoản</h3><p style="margin:8px 0 12px">App cần biết tài khoản nào để mở VIP. Nếu đang mở link trong Zalo hoặc Facebook, em chọn “Mở bằng trình duyệt” rồi đăng nhập.</p><button class="btn acc" id="payIn">Đăng nhập bằng Google</button></div>`;$("payIn").onclick=signIn;return}
  if(!bankOk(payBank)){B.innerHTML=`<div class="lockbox"><p>Thầy cô chưa cài đặt tài khoản nhận tiền. Em hãy liên hệ thầy cô.</p></div>`;return}
- const p=payPlans[payPick],code=payCode(acc.uid);
- B.innerHTML=`<div class="card paybox"><div class="payqr" id="payQr"></div><div><h3>Chuyển khoản ${vnd(p.price)}</h3>
-  <dl class="paydl"><dt>Ngân hàng</dt><dd>${esc(payBank.bank)}</dd><dt>Số tài khoản</dt><dd>${esc(payBank.acc)} <button class="btn alt" data-copy="${esc(payBank.acc)}">Chép</button></dd><dt>Chủ tài khoản</dt><dd>${esc(payBank.name)}</dd><dt>Số tiền</dt><dd>${vnd(p.price)} <button class="btn alt" data-copy="${+p.price}">Chép</button></dd><dt>Nội dung</dt><dd><b>${code}</b> <button class="btn alt" data-copy="${code}">Chép</button></dd></dl>
+ const p=payPlans[payPick],code=payCode(acc.uid),price=cost(p);
+ B.innerHTML=`<div class="card paybox"><div class="payqr" id="payQr"></div><div><h3>Chuyển khoản ${vnd(price)}</h3>
+  <dl class="paydl"><dt>Ngân hàng</dt><dd>${esc(payBank.bank)}</dd><dt>Số tài khoản</dt><dd>${esc(payBank.acc)} <button class="btn alt" data-copy="${esc(payBank.acc)}">Chép</button></dd><dt>Chủ tài khoản</dt><dd>${esc(payBank.name)}</dd><dt>Số tiền</dt><dd>${vnd(price)} <button class="btn alt" data-copy="${+price}">Chép</button></dd><dt>Nội dung</dt><dd><b>${code}</b> <button class="btn alt" data-copy="${code}">Chép</button></dd></dl>
   <ol class="small paystep"><li>Mở app ngân hàng, chọn quét mã QR. Nếu dùng app này trên chính điện thoại đó, em bấm “Tải ảnh mã QR” rồi chọn ảnh trong app ngân hàng.</li><li>Kiểm tra tên người nhận, giữ nguyên số tiền và nội dung.</li><li>Chuyển xong, quay lại đây bấm nút màu cam.</li></ol>
   <div class="payact"><button class="btn acc" id="payDone">Em đã chuyển khoản</button><button class="btn alt" id="payDl">Tải ảnh mã QR</button></div><p class="msg bad" id="payMsg"></p></div></div>`;
- const cv=qrCanvas(vietQR(payBank.bin,payBank.acc,p.price,code),600);cv.setAttribute("role","img");cv.setAttribute("aria-label","Mã QR chuyển khoản");$("payQr").appendChild(cv);
+ const cv=qrCanvas(vietQR(payBank.bin,payBank.acc,price,code),600);cv.setAttribute("role","img");cv.setAttribute("aria-label","Mã QR chuyển khoản");$("payQr").appendChild(cv);
  $("payDl").onclick=()=>{const a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download="ma-qr-vip.png";a.click()};
  $("payDone").disabled=acc.admin;
  $("payDone").onclick=async()=>{const b=$("payDone");b.disabled=true;b.textContent="Đang gửi…";
@@ -1791,23 +1835,24 @@ $("v-pay").addEventListener("click",async e=>{const b=e.target.closest("[data-co
 function payRe(){payNav();if(cur==="pay")drawPay();if(cur==="admin")drawPayAdmin()}
 function watchPay(){acc.db.doc("pay/plans").onSnapshot(s=>{const d=s.exists?s.data():{};payPlans=d.plans||{};payNote=d.note||"";payErr="";payRe();if(cur==="vip")drawVip()},e=>{payPlans={};payErr=e.code||"lỗi";payRe()})}
 function watchPayUser(){
- payOrder=null;payBank=null;payWait=[];payHist=null;payPick=null;pyDirty=false;acc.until=0;acc.vipEnd=0;$("navAdmin").textContent="Quản trị";payRe();if(!acc.uid)return;
+ payOrder=null;payBank=null;payWait=[];payHist=null;payPick=null;pyDirty=false;acc.sc={};acc.past={};$("navAdmin").textContent="Quản trị";payRe();if(!acc.uid)return;
  subs.push(acc.db.doc("pay/bank").onSnapshot(s=>{payBank=s.exists?s.data():null;payRe()},()=>{}));
  if(!acc.admin)subs.push(acc.db.doc("orders/"+acc.uid).onSnapshot(s=>{payOrder=s.exists?s.data():null;payRe()},()=>{}));
  else subs.push(acc.db.collection("orders").where("status","==","wait").onSnapshot(s=>{payWait=s.docs.map(d=>Object.assign({},d.data(),{id:d.id})).sort((a,b)=>ms(a.at)-ms(b.at));$("navAdmin").textContent="Quản trị"+(payWait.length?` (${payWait.length})`:"");payRe()},()=>{}));
 }
 /* Hạn VIP: xét lại khi dữ liệu đổi và mỗi phút, không khóa giữa lúc đang làm bài */
 let myPro=null;
-function evalPro(){const p=proOn(myPro),ch=p!==acc.pro;acc.until=p?ms(myPro.until):0;acc.vipEnd=!p&&myPro&&myPro.pro&&myPro.until?ms(myPro.until):0;if(ch){acc.pro=p;subscribeVip()}refresh()}
+const scSet=o=>Object.keys(o).sort().join();
+function evalPro(){const o=proSc(myPro),all=proAll(myPro),ch=scSet(o)!==scSet(acc.sc);acc.sc=o;acc.pro=scSet(o)!=="";acc.past={};SK.forEach(k=>{if(all[k]&&o[k]===undefined)acc.past[k]=all[k]});if(ch)subscribeVip();refresh()}
 function evalPros(){const n=Object.keys(proInfo).filter(id=>proOn(proInfo[id]));const ch=n.join()!==proIds.join();proIds=n;return ch}
-setInterval(()=>{if(!acc.uid)return;if(acc.pro&&!proOn(myPro)&&cur!=="exam")evalPro();if(acc.admin&&evalPros()&&cur==="admin")drawAdmin()},60000);
+setInterval(()=>{if(!acc.uid)return;if(scSet(proSc(myPro))!==scSet(acc.sc)&&cur!=="exam")evalPro();if(acc.admin&&evalPros()&&cur==="admin")drawAdmin()},60000);
 /* Quản trị */
 function drawPayAdmin(){
  if(!acc.admin)return;
  $("payErr").hidden=!payErr;$("payErr").textContent=payErr?"Chưa đọc được dữ liệu thanh toán. Thầy hãy dán Quy tắc bảo mật mới vào Firebase Console, mục Firestore Database, thẻ Rules, rồi bấm Publish.":"";
  $("payWaitN").textContent=`(${payWait.length})`;
  const typed={};$("payWait").querySelectorAll("[data-why]").forEach(i=>typed[i.dataset.why]=i.value);
- $("payWait").innerHTML=payWait.length?payWait.map(o=>`<div class="urow"><span><b>${vnd(o.terms.price)}</b> · nội dung <b>${payCode(o.id)}</b><br>${esc(o.name)} (${esc(o.email)})<br><span class="small">Gói ${esc(o.terms.name)}, ${esc(planTerm(o.terms))} · báo lúc ${dmyh(ms(o.at)||Date.now())}</span></span><span class="payact"><button class="btn" data-pok="${esc(o.id)}">Duyệt</button><input data-why="${esc(o.id)}" aria-label="Lý do từ chối" placeholder="Lý do (nếu từ chối)" value="${esc(typed[o.id]||"")}"><button class="btn alt" data-pno="${esc(o.id)}">Từ chối</button></span></div>`).join(""):`<p class="small" style="margin-top:8px">Không có yêu cầu nào đang chờ.</p>`;
+ $("payWait").innerHTML=payWait.length?payWait.map(o=>`<div class="urow"><span><b>${vnd(paid(o))}</b> · nội dung <b>${payCode(o.id)}</b><br>${esc(o.name)} (${esc(o.email)})<br><span class="small">${esc(planName(o.terms.name))} (${PSN[planSc(o.terms)].toLowerCase()}), ${esc(planTerm(o.terms))} · báo lúc ${dmyh(ms(o.at)||Date.now())}</span></span><span class="payact"><button class="btn" data-pok="${esc(o.id)}">Duyệt</button><input data-why="${esc(o.id)}" aria-label="Lý do từ chối" placeholder="Lý do (nếu từ chối)" value="${esc(typed[o.id]||"")}"><button class="btn alt" data-pno="${esc(o.id)}">Từ chối</button></span></div>`).join(""):`<p class="small" style="margin-top:8px">Không có yêu cầu nào đang chờ.</p>`;
  drawHist();fillPay();
 }
 async function loadHist(){try{const s=await acc.db.collection("payments").orderBy("at","desc").limit(1000).get();payHist=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}))}catch(e){payHist=[]}drawHist()}
@@ -1816,25 +1861,26 @@ function drawHist(){
  const m=isoDay(Date.now()).slice(0,7),sum=L=>L.reduce((t,x)=>t+(+x.amount||0),0),M=payHist.filter(x=>isoDay(ms(x.at)).startsWith(m));
  $("paySum").textContent=`Tháng này ${vnd(sum(M))} (${M.length} lượt) · ${payHist.length>=1000?"1.000 lượt gần nhất":"Tổng cộng"} ${vnd(sum(payHist))} (${payHist.length} lượt)`;
  const seen=new Set();
- $("payHist").innerHTML=payHist.length?payHist.map(x=>{const last=!seen.has(x.uid);seen.add(x.uid);return [x,last]}).slice(0,payHistN).map(([x,last])=>`<div class="urow"><span><b>${vnd(x.amount)}</b> · ${esc(x.name)} (${esc(x.email)})<br><span class="small">Gói ${esc(x.planName)} · duyệt ${dmyh(ms(x.at))} · ${x.until?"VIP đến hết "+dmy(ms(x.until)):"VIP không thời hạn"}</span></span>${last?`<button class="btn alt" data-pundo="${esc(x.id)}">Hủy duyệt</button>`:""}</div>`).join("")+(payHist.length>payHistN?`<button class="btn alt" id="payMore" style="margin-top:10px">Xem thêm</button>`:""):`<p class="small" style="margin-top:8px">Chưa có khoản thu nào.</p>`;
+ $("payHist").innerHTML=payHist.length?payHist.map(x=>{const last=!seen.has(x.uid);seen.add(x.uid);return [x,last]}).slice(0,payHistN).map(([x,last])=>`<div class="urow"><span><b>${vnd(x.amount)}</b> · ${esc(x.name)} (${esc(x.email)})<br><span class="small">${esc(planName(x.planName))} · duyệt ${dmyh(ms(x.at))} · ${esc(scEnds(proAll({pro:true,sc:x.sc,until:x.until})))}</span></span>${last?`<button class="btn alt" data-pundo="${esc(x.id)}">Hủy duyệt</button>`:""}</div>`).join("")+(payHist.length>payHistN?`<button class="btn alt" id="payMore" style="margin-top:10px">Xem thêm</button>`:""):`<p class="small" style="margin-top:8px">Chưa có khoản thu nào.</p>`;
  if($("payMore"))$("payMore").onclick=()=>{payHistN+=50;drawHist()};
 }
 async function approve(o){
  const db=acc.db,T=firebase.firestore.Timestamp,oR=db.doc("orders/"+o.id),pR=db.doc("pro/"+o.id),yR=db.collection("payments").doc();
  await db.runTransaction(async t=>{const a=await t.get(oR),b=await t.get(pR),c=a.exists?a.data():null;
   if(!c||c.status!=="wait"||ms(c.at)!==ms(o.at))throw new Error("Yêu cầu vừa thay đổi, thầy xem lại.");
-  const old=b.exists?b.data():null,now=Date.now(),u=newUntil(c.terms,old,now),until=u?T.fromMillis(u):null;
-  if(u&&u<=now)throw new Error("Gói này đã quá ngày sử dụng. Thầy hãy nâng VIP bằng tay và chọn hạn.");
-  t.set(pR,{pro:true,at:now,until});
-  t.set(yR,{uid:o.id,name:c.name,email:c.email,plan:c.plan,planName:c.terms.name,amount:c.terms.price,code:payCode(o.id),at:T.fromMillis(now),until,prev:old});
-  t.update(oR,{status:"ok",until})});
+  const old=b.exists?b.data():null,now=Date.now(),n=newSc(c.terms,old,now),sc={};
+  if(PSC[planSc(c.terms)].some(k=>n[k]&&n[k]<=now))throw new Error("Gói này đã quá ngày sử dụng. Thầy hãy nâng VIP bằng tay và chọn hạn.");
+  SK.forEach(k=>{if(n[k]!==undefined)sc[k]=n[k]?T.fromMillis(n[k]):null});
+  t.set(pR,{pro:true,at:now,sc});
+  t.set(yR,{uid:o.id,name:c.name,email:c.email,plan:c.plan,planName:c.terms.name,amount:paid(c),code:payCode(o.id),at:T.fromMillis(now),sc,prev:old});
+  t.update(oR,{status:"ok"})});
 }
 async function undoPay(x){const db=acc.db,pR=db.doc("pro/"+x.uid),yR=db.doc("payments/"+x.id);
  await db.runTransaction(async t=>{const y=await t.get(yR);if(!y.exists)throw new Error("Khoản này đã được hủy.");const oR=db.doc("orders/"+x.uid),o=await t.get(oR),v=y.data().prev;if(v)t.set(pR,v);else t.delete(pR);t.delete(yR);if(o.exists&&o.data().status!=="wait")t.delete(oR)})}
 $("payAdm").addEventListener("click",e=>{
  const fail=(b,er)=>{b.disabled=false;$("payErr").hidden=false;$("payErr").textContent=er.message||"Lỗi, thầy thử lại."};
  let b=e.target.closest("[data-pok]");
- if(b){const o=payWait.find(x=>x.id===b.dataset.pok);if(!o)return;ask("Đã nhận đủ tiền?",`${vnd(o.terms.price)}, nội dung ${payCode(o.id)}, từ ${o.name}. Bấm Duyệt để mở VIP ngay.`,"Duyệt",async()=>{b.disabled=true;try{await approve(o);await loadHist()}catch(er){fail(b,er)}});return}
+ if(b){const o=payWait.find(x=>x.id===b.dataset.pok);if(!o)return;ask("Đã nhận đủ tiền?",`${vnd(paid(o))}, nội dung ${payCode(o.id)}, từ ${o.name}. Bấm Duyệt để mở VIP ngay.`,"Duyệt",async()=>{b.disabled=true;try{await approve(o);await loadHist()}catch(er){fail(b,er)}});return}
  b=e.target.closest("[data-pno]");
  if(b){const o=payWait.find(x=>x.id===b.dataset.pno);if(!o)return;const w=$("payWait").querySelector(`[data-why="${CSS.escape(o.id)}"]`).value.trim();ask("Từ chối yêu cầu này?",`${o.name} sẽ thấy thông báo chưa được duyệt${w?": "+w:"."}`,"Từ chối",()=>acc.db.doc("orders/"+o.id).update({status:"no",reason:w}).catch(er=>fail(b,er)));return}
  b=e.target.closest("[data-pundo]");
@@ -1843,18 +1889,19 @@ $("payAdm").addEventListener("click",e=>{
 /* Cài đặt gói */
 $("pyBank").innerHTML=`<option value="">Chọn ngân hàng</option>`+BANKS.map(([b,n])=>`<option value="${b}">${n}</option>`).join("");
 function fillPay(){if(pyDirty)return;
- $("payTab").innerHTML=`<tr><th>Tên gói</th><th>Giá (đồng)</th><th>Số ngày</th><th>Hoặc đến hết ngày</th></tr>`+["p1","p2","p3","p4"].map(k=>{const p=payPlans[k]||(Object.keys(payPlans).length?null:PLAN0[k])||{name:"",price:0,days:0,date:""};
-  return `<tr data-pk="${k}"><td><input data-pf="name" aria-label="Tên gói" value="${esc(p.name)}" style="width:100%"></td><td><input data-pf="price" aria-label="Giá" inputmode="numeric" value="${p.price?p.price.toLocaleString("vi-VN"):""}" style="width:110px"></td><td><input data-pf="days" aria-label="Số ngày" type="number" min="1" max="1000" value="${p.days||""}" style="width:80px"></td><td><input data-pf="date" aria-label="Đến hết ngày" type="date" value="${esc(p.date||"")}"></td></tr>`}).join("");
+ $("payTab").innerHTML=`<tr><th>Tên gói</th><th>Mở loại đề</th><th>Giá (đồng)</th><th>Giá giảm</th><th>Giảm đến hết ngày</th><th>Số ngày</th><th>Hoặc đến hết ngày</th></tr>`+["p1","p2","p3","p4"].map(k=>{const p=payPlans[k]||(Object.keys(payPlans).length?null:PLAN0[k])||{name:"",price:0,days:0,date:""};
+  return `<tr data-pk="${k}"><td><input data-pf="name" aria-label="Tên gói" value="${esc(p.name)}" style="width:100%;min-width:220px"></td><td><select data-pf="sc" aria-label="Mở loại đề" style="min-height:44px">${Object.entries(PSN).map(([v,l])=>`<option value="${v}" ${v===planSc(p)?"selected":""}>${l}</option>`).join("")}</select></td><td><input data-pf="price" aria-label="Giá" inputmode="numeric" value="${p.price?p.price.toLocaleString("vi-VN"):""}" style="width:110px"></td><td><input data-pf="sale" aria-label="Giá giảm" inputmode="numeric" placeholder="Không" value="${p.sale?p.sale.toLocaleString("vi-VN"):""}" style="width:100px"></td><td><input data-pf="saleEnd" aria-label="Giảm đến hết ngày" type="date" value="${esc(p.saleEnd||"")}"></td><td><input data-pf="days" aria-label="Số ngày" type="number" min="1" max="1000" value="${p.days||""}" style="width:80px"></td><td><input data-pf="date" aria-label="Đến hết ngày" type="date" value="${esc(p.date||"")}"></td></tr>`}).join("");
  const b=payBank||{};$("pyBank").value=b.bin||"";$("pyAcc").value=b.acc||"";$("pyName").value=b.name||"";$("pyNote").value=payNote}
 $("payAdm").addEventListener("input",e=>{if(e.target.dataset.why===undefined){pyDirty=true;$("pyMsg").textContent="Chưa lưu"}});
 const noAccent=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D");
 $("pySave").onclick=async()=>{
  const plans={},M=$("pyMsg"),bad=t=>{M.textContent=t};
- for(const tr of $("payTab").querySelectorAll("[data-pk]")){const v=f=>tr.querySelector(`[data-pf="${f}"]`).value.trim(),name=v("name"),raw=v("price"),price=+raw.replace(/[.,\sđ]/g,""),days=Math.floor(+v("days")||0),date=v("date");
+ for(const tr of $("payTab").querySelectorAll("[data-pk]")){const v=f=>tr.querySelector(`[data-pf="${f}"]`).value.trim(),name=v("name"),raw=v("price"),price=+raw.replace(/[.,\sđ]/g,""),days=Math.floor(+v("days")||0),date=v("date"),sale=+v("sale").replace(/[.,\sđ]/g,"")||0,saleEnd=v("saleEnd");
   if(!name&&!raw)continue;if(!name)return bad("Có gói chưa đặt tên.");
   if(!Number.isInteger(price)||price<0)return bad(`Giá của gói “${name}” phải là số, ví dụ 99.000.`);
   if(price){if(price<1000)return bad(`Giá của gói “${name}” đang là ${vnd(price)}. Thầy ghi đủ số, ví dụ 99.000.`);if(days>0&&date)return bad(`Gói “${name}”: chỉ điền số ngày hoặc ngày kết thúc, không điền cả hai.`);if(!(days>0)&&!date)return bad(`Gói “${name}” chưa có thời hạn.`);if(date&&endDay(date)<Date.now())return bad(`Gói “${name}” có ngày kết thúc đã qua.`)}
-  plans[tr.dataset.pk]={name:name.slice(0,60),price,days:Math.max(0,days),date}}
+  if(v("sale")&&!(Number.isInteger(sale)&&sale>=1000&&sale<price))return bad(`Giá giảm của gói “${name}” phải từ 1.000đ và thấp hơn giá gốc.`);
+  plans[tr.dataset.pk]={name:name.slice(0,60),sc:v("sc"),price,sale,saleEnd:sale?saleEnd:"",days:Math.max(0,days),date}}
  const bin=$("pyBank").value,bk=(BANKS.find(b=>b[0]===bin)||[])[1]||"",ac=$("pyAcc").value.replace(/[\s.-]/g,""),nm=noAccent($("pyName").value.trim()).toUpperCase();
  if(Object.values(plans).some(p=>p.price>0)&&!(bin&&ac&&nm))return bad("Thầy điền đủ ngân hàng, số tài khoản và tên chủ tài khoản.");
  if(ac&&!/^[A-Za-z0-9]{4,19}$/.test(ac))return bad("Số tài khoản chỉ gồm chữ số hoặc chữ cái không dấu, từ 4 đến 19 ký tự.");
@@ -1863,9 +1910,10 @@ $("pySave").onclick=async()=>{
  catch(e){M.textContent=e.code==="permission-denied"?"Chưa lưu được: thầy cần dán Quy tắc bảo mật mới vào Firebase trước.":"Lưu không được: "+(e.message||e)}
  $("pySave").disabled=false};
 /* Hạn VIP trong danh sách tài khoản */
-function untilBox(id){const d=proInfo[id],l=document.createElement("label");l.className="small";l.style.cssText="display:flex;gap:6px;align-items:center";l.textContent="Hạn đến hết ";
- const i=document.createElement("input");i.type="date";i.value=d&&d.until?isoDay(ms(d.until)):"";i.title="Để trống là không thời hạn";l.appendChild(i);const m=document.createElement("span");m.textContent=i.value?"":"(không thời hạn)";l.appendChild(m);
- i.onchange=async()=>{const t=endDay(i.value);if(i.value&&t<Date.now()){m.textContent="ngày đã qua";return}try{await acc.db.doc("pro/"+id).set({pro:true,at:Date.now(),until:t?firebase.firestore.Timestamp.fromMillis(t):null});m.textContent=t?"đã lưu":"(không thời hạn)"}catch(e){m.textContent="Lỗi, thử lại"}};
+const saveSc=(id,o)=>acc.db.doc("pro/"+id).set({pro:true,at:Date.now(),sc:Object.fromEntries(Object.entries(o).map(([k,t])=>[k,t?firebase.firestore.Timestamp.fromMillis(t):null]))});
+function untilBox(id,k){const o=proSc(proInfo[id]),l=document.createElement("label");l.className="small";l.style.cssText="display:flex;gap:6px;align-items:center";l.textContent=`${SC[k]} đến hết `;
+ const i=document.createElement("input");i.type="date";i.dataset.end=k;i.value=o[k]?isoDay(o[k]):"";i.title="Để trống là không thời hạn";l.appendChild(i);const m=document.createElement("span");m.textContent=i.value?"":"(không thời hạn)";l.appendChild(m);
+ i.onchange=async()=>{const t=endDay(i.value);if(i.value&&t<Date.now()){m.textContent="ngày đã qua";return}try{await saveSc(id,Object.assign(proSc(proInfo[id]),{[k]:t}));m.textContent=t?"đã lưu":"(không thời hạn)"}catch(e){m.textContent="Lỗi, thử lại"}};
  return l}
 /* ===== Nhập gói nhiều đề (.json): {format:"toan12-goi-de",exams:[{id,title,fmt:"tn"|"hk1"|"hk2",tier,desc,minutes,groups,questions}]} ===== */
 let pack=null;
@@ -1888,7 +1936,7 @@ $("pkSave").onclick=async()=>{const m=$("pkMsg");m.className="msg";
  if(!S.length){m.classList.add("bad");m.textContent="Thầy cô chưa chọn đề nào.";return}
  const run=async()=>{const b=$("pkSave");b.disabled=true;let n=0;const er=[];
   for(const [e,t,f] of S){m.textContent=`Đang lưu ${n+1}/${S.length}…`;try{await acc.db.doc("vip/"+e.id).set({title:String(e.title),fmt:f,tier:t==="vip"?"vip":"free",desc:String(e.desc||""),minutes:+e.minutes||90,groups:e.groups||{},questions:e.questions,at:Date.now()});n++}catch(x){er.push(e.title+": "+(x.code||x.message))}}
-  b.disabled=false;m.classList.add(er.length?"bad":"ok");m.textContent=`Đã lưu ${n}/${S.length} đề.`+(er.length?" Chưa lưu được: "+er.join("; "):" Các đề đã hiện trong Thư viện đề.");if(!er.length)pack=null;drawPack()};
+  b.disabled=false;m.classList.add(er.length?"bad":"ok");m.textContent=`Đã lưu ${n}/${S.length} đề.`+(er.length?" Chưa lưu được: "+er.join("; "):" Các đề đã hiện trong trang Đề học kỳ hoặc Đề tốt nghiệp, tùy kỳ thi.");if(!er.length)pack=null;drawPack()};
  const old=S.filter(([e])=>vipExams.some(v=>v.id===e.id));
  if(old.length)ask("Ghi đè đề cũ?",`${old.length} đề đã có trên app sẽ bị thay bằng đề trong gói.`,"Ghi đè",run);else run()};
 /* ===== Thứ tự đề: tự xếp theo số đề trong tên; thầy đổi tay thì lưu ở meta/settings.order (danh sách mã đề) ===== */
@@ -1913,10 +1961,11 @@ $("vipAdminList").addEventListener("change",e=>{const i=e.target.closest("[data-
 function ordBox(v,i,n){return `<span class="ordbox"><button class="btn alt" data-mv="${esc(v.id)}" data-g="${exGroup(v)}" data-d="-1" ${i?"":"disabled"} aria-label="Đưa lên">▲</button><input data-ord="${esc(v.id)}" data-og="${exGroup(v)}" type="number" min="1" max="${n}" value="${i+1}" aria-label="Vị trí của ${esc(v.title||v.id)}"><button class="btn alt" data-mv="${esc(v.id)}" data-g="${exGroup(v)}" data-d="1" ${i<n-1?"":"disabled"} aria-label="Đưa xuống">▼</button></span>`}
 /* ===== Đề VIP ===== */
 const isVip=v=>v.tier!=="free";
-let libCat="mau",libF="all",libK="all";
-function libItems(cat){
+let libCat="mau",libF="all",libK="all",libS="hk";
+const libItems=cat=>libAll(cat).filter(v=>scOf(fmtOf(v))===libS);
+function libAll(cat){
  if(cat==="mau")return [
-  ...BUILTIN.filter(([k])=>!biHidden(k)).map(([key,f,title])=>({key,fmt:f,std:key,title,minutes:rule(f).min,n:key==="mau-ngau-nhien"?ruleN(rule(f)):fixedIds(f).length,desc:key==="mau-ngau-nhien"?"Rút ngẫu nhiên từ ngân hàng câu hỏi theo cấu trúc đề tốt nghiệp, mỗi lần làm là một đề khác.":f==="tn"?"Đúng cấu trúc đề tốt nghiệp THPT: nhiều lựa chọn, đúng/sai, trả lời ngắn.":f==="hk1"?"Ứng dụng đạo hàm, vectơ và hệ tọa độ, thống kê.":"Nguyên hàm – tích phân, tọa độ Oxyz, xác suất có điều kiện."}))
+  ...BUILTIN.filter(([k])=>!biHidden(k)).map(([key,f,title])=>({key,fmt:f,std:key,title,minutes:rule(f).min,n:key==="mau-ngau-nhien"?ruleN(rule(f)):fixedIds(f).length,desc:key==="mau-ngau-nhien"?"Rút ngẫu nhiên từ ngân hàng câu hỏi theo cấu trúc đề tốt nghiệp, mỗi lần làm là một đề khác.":f==="tn"?"Đúng cấu trúc đề tốt nghiệp THPT: nhiều lựa chọn, đúng/sai, trả lời ngắn.":f==="hk1"?(isCT(Object.assign(mockCfg(f),{tp:MXT(f)}))?"Theo ma trận cuối kì 1 của Sở GD&ĐT Cần Thơ: ứng dụng đạo hàm, vectơ và hệ tọa độ, thống kê.":"Ứng dụng đạo hàm, vectơ và hệ tọa độ, thống kê."):"Nguyên hàm – tích phân, tọa độ Oxyz, xác suất có điều kiện."}))
  ].concat(sortExams(vipExams.filter(v=>!isVip(v)&&!v.hidden)).map(v=>Object.assign({key:"lib:"+v.id,n:(v.questions||[]).length},v)));
  return sortExams(vipExams.filter(v=>isVip(v)&&!v.hidden)).map(v=>Object.assign({key:"lib:"+v.id,n:(v.questions||[]).length},v));
 }
@@ -1926,7 +1975,7 @@ function status(key){
  return {s:H.length?"done":"todo",H};
 }
 function card(v,tier){
- const ok=tier==="free"||hasPro(),st=status(v.key);
+ const ok=tier==="free"||hasPro(fmtOf(v)),st=status(v.key);
  const badge=tier==="free"?`<span class="badge free">ĐỀ MẪU</span>`:`<span class="badge vip">★ VIP</span>`;
  const stl={todo:`<span class="st todo">Chưa thi</span>`,doing:`<span class="st doing">Đang làm dở</span>`,done:`<span class="st done">✓ Đã thi</span>`}[st.s];
  let res="";if(st.s==="done"||st.H.length){const best=st.H.reduce((m,h)=>h.score>m.score?h:m,st.H[0]);const last=st.H[st.H.length-1];
@@ -1937,21 +1986,23 @@ function card(v,tier){
  return `<div class="vcard ${tier} ${ok?"":"lock"} ${st.s==="done"?"isdone":""}"><div class="meta">${badge}${stl}<span class="tag"><b>${FMT[fmtOf(v)]}</b></span><span class="tag">${esc(v.n)} câu</span><span class="tag">${esc(+v.minutes||90)} phút</span></div><h3>${esc(v.title||"Đề thi")}</h3><p class="small">${esc(v.desc||"")}</p>${res}<button class="btn ${cls}" ${data} data-st="${st.s}" ${ok?"":"disabled"}>${label}</button></div>`;
 }
 function drawVip0(){
- const st=$("vipStatus"),lk=$("vipLock");
+ const st=$("vipStatus"),lk=$("vipLock"),SF=libS==="tn"?"tn":"hk1",mine=hasPro(SF),nm=SC[libS].toLowerCase();
+ $("libH1").textContent=libS==="tn"?"Đề thi tốt nghiệp THPT môn Toán":"Đề thi học kỳ môn Toán 12";hkNote();
  if(!acc.ready)st.textContent="Đang kiểm tra tài khoản…";
  else if(!acc.uid)st.textContent="Em đang dùng app ở chế độ khách: làm được đề thi mẫu, đề VIP cần đăng nhập.";
- else st.innerHTML=`<span class="role ${role()}">${ROLE[role()]}</span> `+(acc.admin?"Tài khoản quản trị: xem và làm được mọi đề.":acc.pro?`Tài khoản VIP: đã mở khóa toàn bộ đề VIP. ${acc.until?`Hạn dùng đến hết ${dmy(acc.until)}.`:""}`:"Tài khoản thông thường: làm được mọi đề thi mẫu.");
+ else st.innerHTML=`<span class="role ${role()}">${role()==="vip"?scName(Object.keys(acc.sc)):ROLE[role()]}</span> `+(acc.admin?"Tài khoản quản trị: xem và làm được mọi đề.":acc.pro?`Em đang dùng ${scEnds(acc.sc)}.`:"Tài khoản thông thường: làm được mọi đề thi mẫu.");
  const cnt=c=>{const L=libItems(c);return [L.length,L.filter(v=>status(v.key).s==="done").length]};
  const [m1,m2]=cnt("mau"),[v1,v2]=cnt("vip");
  $("cats").innerHTML=`<button class="cat" data-cat="mau" aria-pressed="${libCat==="mau"}"><b>Luyện đề mẫu</b><small>${m1} đề · em đã thi ${m2}, còn ${m1-m2} đề chưa thi</small></button>`+
-  `<button class="cat vipc" data-cat="vip" aria-pressed="${libCat==="vip"}"><b>★ Luyện đề VIP</b><small>${hasPro()?`${v1} đề · `:""}${hasPro()?`em đã thi ${v2}, còn ${v1-v2} đề chưa thi`:"dành cho tài khoản VIP"}</small></button>`;
+  `<button class="cat vipc" data-cat="vip" aria-pressed="${libCat==="vip"}"><b>★ Luyện đề VIP</b><small>${mine?`${v1} đề · em đã thi ${v2}, còn ${v1-v2} đề chưa thi`:"dành cho tài khoản VIP "+SC[libS]}</small></button>`;
  const tier=libCat==="mau"?"free":"vip";
  $("libBand").className="band "+(tier==="vip"?"libvip":"freeband");
  $("libBadge").innerHTML=tier==="free"?`<span class="badge free">ĐỀ MẪU</span>`:`<span class="badge vip">★ VIP</span>`;
- $("libTitle").textContent=tier==="free"?"Tất cả đề thi mẫu":"Tất cả đề thi VIP";
- $("libFilter").innerHTML=[["all","Tất cả"],["todo","Chưa thi"],["done","Đã thi"]].map(([k,l])=>`<button class="chip" data-lf="${k}" aria-pressed="${libF===k}">${l}</button>`).join("")+`<span style="width:12px"></span>`+[["all","Mọi kỳ thi"],...Object.entries(FMT)].map(([k,l])=>`<button class="chip" data-lk="${k}" aria-pressed="${libK===k}">${l}</button>`).join("");
- lk.hidden=tier==="free"||!acc.ready||hasPro();
+ $("libTitle").textContent=tier==="free"?`Đề mẫu ${nm}`:`Đề VIP ${nm}`;
+ $("libFilter").innerHTML=[["all","Tất cả"],["todo","Chưa thi"],["done","Đã thi"]].map(([k,l])=>`<button class="chip" data-lf="${k}" aria-pressed="${libF===k}">${l}</button>`).join("")+(libS==="tn"?[]:[["all","Cả hai học kỳ"],...Object.entries(FMT).filter(([k])=>k!=="tn")]).map(([k,l])=>`<button class="chip" data-lk="${k}" aria-pressed="${libK===k}">${l}</button>`).join("");
+ lk.hidden=tier==="free"||!acc.ready||mine;
  lk.innerHTML=!acc.uid?`<h3>Cần đăng nhập để vào đề VIP</h3><p style="margin-top:8px">Em hãy bấm nút <b>Đăng nhập bằng Google</b> ở góc trên. Nếu đang mở link trong Zalo hoặc Facebook, em chọn “Mở bằng trình duyệt” (Chrome, Safari) rồi đăng nhập.</p>`
+  :hasPro()?`<h3>Em chưa mở đề ${nm}</h3><p style="margin-top:8px">Gói hiện tại của em chỉ gồm đề ${SC[libS==="tn"?"hk":"tn"].toLowerCase()}. ${planKeys().length?`Mua thêm gói khác thì hạn của gói đang dùng vẫn giữ nguyên.</p><button class="btn acc" data-go="pay" style="margin-top:12px">★ Xem gói VIP</button>`:"Em hãy báo thầy cô nếu muốn mở thêm.</p>"}`
   :`<h3>Đề VIP dành cho tài khoản VIP</h3><p style="margin-top:8px">Tài khoản của em đang là loại Thông thường. ${planKeys().length?`Em chọn gói và chuyển khoản bằng mã QR; khi thầy duyệt, mục này tự mở khóa.</p><button class="btn acc" data-go="pay" style="margin-top:12px">★ Nâng cấp VIP</button>`:"Em hãy báo thầy cô để được nâng cấp lên VIP; khi thầy cô nâng cấp, mục này tự mở khóa, không cần tải lại.</p>"}`;
  const L=$("libList");
  if(tier==="vip"&&vipErr){L.innerHTML=`<p>${esc(vipErr)}</p>`;return}
@@ -1971,11 +2022,11 @@ const uLabel=u=>u?((u.name||"Người dùng")+(u.email?" ("+u.email+")":"")):"Ng
 async function names(ids){const out={};if(!acc.db||!ids.length)return out;const U=await loadUsers();ids.forEach(id=>out[id]=uLabel(U[id]));return out}
 function uRow(id,name){const d=document.createElement("div");d.className="urow";
  const on=proIds.includes(id),me=id===acc.uid&&acc.admin;
- const s=document.createElement("span");s.textContent=name+" ";const tg=document.createElement("span");const r=me?"admin":on?"vip":"std";tg.className="role "+r;tg.textContent=ROLE[r];s.appendChild(tg);d.appendChild(s);
+ const s=document.createElement("span");s.textContent=name+" ";const tg=document.createElement("span");const r=me?"admin":on?"vip":"std";tg.className="role "+r;const o=proSc(proInfo[id]),has=on?(o.hk!==undefined&&o.tn!==undefined?"all":Object.keys(o)[0]):"std";tg.textContent=r==="vip"?scName(Object.keys(o)):ROLE[r];s.appendChild(tg);d.appendChild(s);
  if(me)return d;
  const g=document.createElement("span");g.className="seg";g.setAttribute("role","group");g.setAttribute("aria-label","Loại tài khoản của "+name);
- [["std","Thông thường",!on],["vip","★ VIP",on]].forEach(([k,l,p])=>{const b=document.createElement("button");b.textContent=l;b.className=k==="vip"?"v":"";b.setAttribute("aria-pressed",p);b.dataset.pid=id;b.dataset.to=k;g.appendChild(b)});
- if(on)d.appendChild(untilBox(id));d.appendChild(g);return d}
+ [["std","Thông thường"],["hk","★ Học kỳ"],["tn","★ Tốt nghiệp"],["all","★ Cả hai"]].map(x=>[...x,x[0]===has]).forEach(([k,l,p])=>{const b=document.createElement("button");b.textContent=l;b.className=k==="std"?"":"v";b.setAttribute("aria-pressed",p);b.dataset.pid=id;b.dataset.to=k;g.appendChild(b)});
+ SK.forEach(k=>{if(o[k]!==undefined)d.appendChild(untilBox(id,k))});d.appendChild(g);return d}
 async function drawUsers(q){
  const box=$("uRes");if(!acc.db||!acc.admin)return;
  const U=await loadUsers(),k=(q||"").trim().toLowerCase();
@@ -2004,7 +2055,7 @@ $("v-admin").addEventListener("click",async e=>{
  const p=e.target.closest("[data-pid]");
  if(p&&acc.db){p.disabled=true;const id=p.dataset.pid;
   if(p.getAttribute("aria-pressed")==="true"){p.disabled=false;return}
-  try{if(p.dataset.to==="std")await acc.db.doc("pro/"+id).delete();else await acc.db.doc("pro/"+id).set({pro:true,at:Date.now()})}catch(err){p.textContent="Lỗi, thử lại"}
+  try{if(p.dataset.to==="std")await acc.db.doc("pro/"+id).delete();else{const o=proSc(proInfo[id]),n={};PSC[p.dataset.to].forEach(k=>n[k]=o[k]!==undefined?o[k]:Date.now()+30*DAY);await saveSc(id,n)}}catch(err){p.textContent="Lỗi, thử lại"}
   p.disabled=false;drawUsers($("uq").value);return}
  const v=e.target.closest("[data-vdel]");
  if(v&&acc.db){const id=v.dataset.vdel;ask("Xóa đề này?","Học sinh sẽ không còn thấy đề này. Kết quả các em đã làm vẫn giữ trong lịch sử.","Xóa đề",()=>acc.db.doc("vip/"+id).delete().catch(()=>{}))}

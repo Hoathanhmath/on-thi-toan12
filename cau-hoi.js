@@ -175,4 +175,32 @@ tuluan(OX,R`Trong không gian $Oxyz$, viết phương trình mặt phẳng $(P)$
  R`$\overrightarrow{AB}=(1;-1;1)$, $\vec n_Q=(1;2;-1)$. $\vec n=[\overrightarrow{AB},\vec n_Q]=(-1;2;3)$. $(P):-(x-1)+2(y-1)+3z=0\Leftrightarrow x-2y-3z+1=0$.`);
 tuluan(DK,R`Một xưởng có hai máy. Máy I làm ra $70\%$ số sản phẩm với tỉ lệ phế phẩm $1\%$, máy II làm ra $30\%$ số sản phẩm với tỉ lệ phế phẩm $2\%$. Chọn ngẫu nhiên một sản phẩm. Tính xác suất để sản phẩm đó là phế phẩm. Biết sản phẩm đó là phế phẩm, tính xác suất nó do máy I làm ra.`,[R`Gọi biến cố và nêu đúng các xác suất đã cho`,R`Tính đúng xác suất phế phẩm $0{,}013$`,R`Tính đúng $P(A\mid B)=\dfrac7{13}$`],[.25,.25,.5],
  R`Gọi $A$: "sản phẩm do máy I làm ra", $B$: "sản phẩm là phế phẩm". $P(A)=0{,}7$, $P(B\mid A)=0{,}01$, $P(B\mid\overline A)=0{,}02$. $P(B)=0{,}7\cdot0{,}01+0{,}3\cdot0{,}02=0{,}013$. $P(A\mid B)=\dfrac{0{,}007}{0{,}013}=\dfrac7{13}\approx0{,}54$.`);
+/* ---------- Học kỳ 1: câu bổ sung theo ma trận cuối kì 1 của Sở GDĐT Cần Thơ ---------- */
+S="hk1";
+tn(VT,R`Cho hình hộp $ABCD.A'B'C'D'$. Vectơ nào dưới đây bằng vectơ $\overrightarrow{AB}$?`,[R`$\overrightarrow{D'C'}$`,R`$\overrightarrow{CD}$`,R`$\overrightarrow{B'A'}$`,R`$\overrightarrow{AD}$`],0,
+ R`$ABCD$ và $CDD'C'$ là hình bình hành nên $\overrightarrow{AB}=\overrightarrow{DC}=\overrightarrow{D'C'}$.`);
+tn(VT,R`Cho tứ diện $ABCD$ và $M$ là trung điểm của đoạn thẳng $BC$. Khẳng định nào dưới đây đúng?`,[R`$\overrightarrow{AB}+\overrightarrow{AC}=\overrightarrow{AM}$`,R`$\overrightarrow{AB}-\overrightarrow{AC}=2\overrightarrow{AM}$`,R`$\overrightarrow{AB}+\overrightarrow{AC}=2\overrightarrow{AM}$`,R`$\overrightarrow{AB}+\overrightarrow{AC}=2\overrightarrow{MA}$`],2,
+ R`$M$ là trung điểm của $BC$ nên $\overrightarrow{AB}+\overrightarrow{AC}=2\overrightarrow{AM}$.`);
+tn(VT,R`Cho hình lập phương $ABCD.A'B'C'D'$. Góc giữa hai vectơ $\overrightarrow{AB}$ và $\overrightarrow{A'D'}$ bằng`,[R`$45^\circ$`,R`$60^\circ$`,R`$120^\circ$`,R`$90^\circ$`],3,
+ R`$\overrightarrow{A'D'}=\overrightarrow{AD}$ nên góc cần tìm là $\widehat{BAD}=90^\circ$.`);
+tn(VT,R`Trong không gian, cho hai vectơ $\vec a$, $\vec b$ có $|\vec a|=3$, $|\vec b|=4$ và góc giữa hai vectơ bằng $120^\circ$. Tích vô hướng $\vec a\cdot\vec b$ bằng`,["$6$","$-6$","$12$",R`$-6\sqrt3$`],1,
+ R`$\vec a\cdot\vec b=3\cdot4\cdot\cos120^\circ=-6$.`);
+tn(VT,R`Trong không gian $Oxyz$, cho $\overrightarrow{OM}=2\vec i-3\vec j+\vec k$. Tọa độ của điểm $M$ là`,["$(2;3;1)$","$(1;-3;2)$","$(2;-3;1)$","$(2;-3;0)$"],2,
+ R`$\overrightarrow{OM}=x\vec i+y\vec j+z\vec k$ thì $M(x;y;z)$. Vậy $M(2;-3;1)$.`);
+tn(VT,R`Trong không gian $Oxyz$, cho $A(1;2;-3)$ và $B(4;0;1)$. Tọa độ của vectơ $\overrightarrow{AB}$ là`,["$(3;-2;4)$","$(-3;2;-4)$","$(5;2;-2)$","$(3;2;4)$"],0,
+ R`$\overrightarrow{AB}=(4-1;0-2;1+3)=(3;-2;4)$.`);
+tn(VT,R`Trong không gian $Oxyz$, hình chiếu vuông góc của điểm $M(3;-1;2)$ trên mặt phẳng $(Oxy)$ có tọa độ là`,["$(0;0;2)$","$(3;-1;0)$","$(3;0;2)$","$(0;-1;2)$"],1,
+ R`Chiếu lên $(Oxy)$ thì giữ nguyên hoành độ, tung độ và cho cao độ bằng $0$: $(3;-1;0)$.`);
+ds(HS,R`Cho hàm số $y=x^3-3x^2-9x+5$.`,[R`Đạo hàm của hàm số là $y'=3x^2-6x-9$.`,R`Phương trình $y'=0$ có hai nghiệm là $x=-1$ và $x=3$.`,R`Hàm số đồng biến trên khoảng $(-1;3)$.`,R`Giá trị cực đại của hàm số bằng $10$.`],[1,1,0,1],
+ R`$y'=3x^2-6x-9=0\Leftrightarrow x=-1$ hoặc $x=3$. $y'<0$ trên $(-1;3)$ nên hàm số nghịch biến trên khoảng này, ý c sai. Hàm số đạt cực đại tại $x=-1$, $y(-1)=-1-3+9+5=10$.`);
+ds(HS,R`Cho hàm số $y=\dfrac{x^2-x+2}{x+1}$ có đồ thị $(C)$.`,[R`$(C)$ có tiệm cận đứng là đường thẳng $x=-1$.`,R`$(C)$ có tiệm cận xiên là đường thẳng $y=x-2$.`,R`$(C)$ có tiệm cận ngang.`,R`Giao điểm của hai đường tiệm cận của $(C)$ là $I(-1;-3)$.`],[1,1,0,1],
+ R`$y=x-2+\dfrac4{x+1}$ nên $(C)$ có tiệm cận đứng $x=-1$, tiệm cận xiên $y=x-2$. $\lim\limits_{x\to\pm\infty}y=\pm\infty$ nên $(C)$ không có tiệm cận ngang. Thay $x=-1$ vào $y=x-2$ được $y=-3$, vậy $I(-1;-3)$.`);
+ds(HS,R`Cho hàm số $y=-x^3+3x+1$ có đồ thị như hình bên dưới.`+doThi(x=>-(x**3)+3*x+1,-3,3,-4,4),[R`Đồ thị cắt trục tung tại điểm có tung độ bằng $1$.`,R`Đồ thị nhận điểm $(0;1)$ làm tâm đối xứng.`,R`Giá trị lớn nhất của hàm số trên đoạn $[-1;2]$ bằng $3$.`,R`Giá trị nhỏ nhất của hàm số trên đoạn $[0;2]$ bằng $1$.`],[1,1,1,0],
+ R`$y(0)=1$. $y''=-6x=0\Leftrightarrow x=0$ nên tâm đối xứng là $(0;1)$. $y'=-3x^2+3=0\Leftrightarrow x=\pm1$; $y(-1)=-1$, $y(1)=3$, $y(2)=-1$. Giá trị lớn nhất trên $[-1;2]$ là $3$, giá trị nhỏ nhất trên $[0;2]$ là $-1$.`);
+ds(VT,R`Cho hình lập phương $ABCD.A'B'C'D'$ có cạnh bằng $2$.`,[R`$\overrightarrow{AB}+\overrightarrow{AD}=\overrightarrow{AC}$.`,R`$\overrightarrow{AA'}=\overrightarrow{CC'}$.`,R`$\overrightarrow{AB}\cdot\overrightarrow{AD}=4$.`,R`Chọn hệ trục tọa độ $Oxyz$ có $O\equiv A$, $B(2;0;0)$, $D(0;2;0)$, $A'(0;0;2)$ thì $\overrightarrow{AC'}\cdot\overrightarrow{BD'}=0$.`],[1,1,0,0],
+ R`Quy tắc hình bình hành cho ý a, tính chất hình hộp cho ý b. $AB\perp AD$ nên $\overrightarrow{AB}\cdot\overrightarrow{AD}=0$. $\overrightarrow{AC'}=(2;2;2)$, $\overrightarrow{BD'}=(-2;2;2)$ nên $\overrightarrow{AC'}\cdot\overrightarrow{BD'}=-4+4+4=4$.`);
+tl(HS,R`Đồ thị hàm số $y=ax^3+bx^2+cx+d$ có hai điểm cực trị là $A(0;2)$ và $B(2;-2)$. Tính giá trị của hàm số tại $x=3$.`,2,
+ R`$y'=3ax^2+2bx+c$ có hai nghiệm $0$ và $2$ nên $c=0$, $b=-3a$. $y(0)=d=2$. $y(2)=8a-12a+2=-2\Rightarrow a=1$, $b=-3$. Vậy $y=x^3-3x^2+2$ và $y(3)=2$.`);
+tl(VT,R`Một căn phòng dạng hình hộp chữ nhật có nền dài $8$ m, rộng $6$ m và chiều cao $4$ m. Một bóng đèn được gắn ở chính giữa trần nhà. Tính khoảng cách từ bóng đèn đến một góc của nền nhà (đơn vị mét, làm tròn kết quả đến hàng phần mười).`,6.4,
+ R`Chọn hệ trục $Oxyz$ có $O$ là góc nền nhà đang xét, $Ox$ theo chiều dài, $Oy$ theo chiều rộng, $Oz$ hướng lên trần. Bóng đèn ở $M(4;3;4)$. $OM=\sqrt{4^2+3^2+4^2}=\sqrt{41}\approx6{,}4$ (m).`);
 return Q})();

@@ -12,21 +12,27 @@ service cloud.firestore {
         ];
     }
     function proDoc() { return /databases/$(database)/documents/pro/$(request.auth.uid); }
-    function isVip() {
-      return isAdmin() || (signedIn() && exists(proDoc()) && proActive(get(proDoc()).data));
+    // Hai quyền VIP riêng: "hk" (đề học kỳ 1, 2) và "tn" (đề tốt nghiệp).
+    function vipOn(k) {
+      return signedIn() && exists(proDoc()) && proActive(get(proDoc()).data, k);
     }
-    // VIP còn hạn: không có "until" là không thời hạn.
-    function proActive(d) {
-      return d.get("pro", false) == true && (d.get("until", null) == null || d.until > request.time);
+    // Hạn null là không thời hạn. Bản ghi không có "sc" dùng hạn chung "until" cho cả hai quyền.
+    function proActive(d, k) {
+      return d.get("pro", false) == true && ("sc" in d
+        ? (k in d.sc && (d.sc[k] == null || d.sc[k] > request.time))
+        : (d.get("until", null) == null || d.until > request.time));
     }
 
     // Câu hỏi thầy thêm và nhóm dữ kiện: ai cũng xem được, chỉ Quản trị sửa.
     match /bank/{id} { allow read: if true; allow write: if isAdmin(); }
     match /meta/{id} { allow read: if true; allow write: if isAdmin(); }
 
-    // Đề thi: đề mẫu (tier = "free") ai cũng xem; đề VIP chỉ VIP và Quản trị đọc được.
+    // Đề thi: đề mẫu (tier = "free") ai cũng xem; đề VIP chỉ Quản trị và VIP có đúng quyền đọc được.
     match /vip/{id} {
-      allow read: if resource.data.get("tier", "vip") == "free" || isVip();
+      allow read: if resource.data.get("tier", "vip") == "free" || isAdmin()
+        || (resource.data.get("fmt", "") in ["hk1", "hk2"] && vipOn("hk"))
+        || (resource.data.get("fmt", "") == "tn" && vipOn("tn"))
+        || (vipOn("hk") && vipOn("tn"));
       allow write: if isAdmin();
     }
 
