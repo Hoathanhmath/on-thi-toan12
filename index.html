@@ -426,130 +426,25 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
  <section class="band"><div class="wrap">
   <h2>Quản trị tài khoản và đề thi</h2>
   <p class="small" style="margin-top:6px">Chỉ tài khoản Quản trị (email thầy cô ghi trong file cấu hình) nhìn thấy trang này.</p>
-  <div class="two">
+  <h3 style="margin-top:20px">Thêm đề thi</h3>
+  <div class="two" id="addTop" style="margin-top:12px">
+ <div class="card" id="pkCard">
+  <h3>Nhập nhiều đề cùng lúc</h3>
+  <p class="small" style="margin:6px 0 12px">Chọn file gói đề (.json) đã chuyển đổi sẵn, gồm cả hình vẽ. App liệt kê các đề trong gói để thầy cô chọn rồi lưu tất cả trong một lần bấm.</p>
+  <label class="btn alt" for="pkFile" style="display:inline-flex;align-items:center">Chọn file gói đề</label><input type="file" id="pkFile" accept=".json,application/json" hidden>
+  <div id="pkList" style="margin-top:10px"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px"><button class="btn" id="pkSave" hidden>Lưu đề lên app</button></div>
+  <p class="msg" id="pkMsg"></p>
+ </div>
    <div class="card">
-    <h3>Phân loại tài khoản</h3>
-    <div class="roles">
-     <div><span class="role admin">Quản trị</span><p class="small">Thầy cô quản lý app: phân loại tài khoản, đăng và xóa đề, làm được mọi đề. Gồm các email Gmail ghi trong file firebase-config.js và trong Quy tắc bảo mật Firestore.</p></div>
-     <div><span class="role vip">★ VIP</span><p class="small">Học sinh làm được đề mẫu, thêm đề VIP và thi thử theo ba cấp: VIP Học kỳ, VIP Tốt nghiệp, VIP Tổng hợp (mở tất cả). Nâng bằng tay thì hạn mặc định là 30 ngày, thầy cô sửa được ở ô ngày; để trống là không thời hạn.</p></div>
-     <div><span class="role std">Thông thường</span><p class="small">Mặc định khi học sinh đăng nhập lần đầu: làm đề thi mẫu, luyện tập, sổ lỗi sai.</p></div>
-    </div>
-    <p class="small" style="margin:14px 0 10px">Gõ tên, email hoặc để trống để xem học sinh đã đăng nhập vào app, rồi chọn loại tài khoản cho từng em.</p>
-    <input id="uq" type="search" placeholder="Tìm học sinh theo tên hoặc email" autocomplete="off" aria-label="Tìm học sinh">
-    <div id="uRes"></div>
-    <h3 style="margin-top:20px">Tài khoản VIP hiện có <span class="small" id="vipN"></span></h3>
-    <div id="proList"></div>
-   </div>
-   <div class="card">
-    <h3>Thêm đề thi</h3>
+    <h3>Dán đề dạng JSON</h3>
     <p class="small" style="margin:6px 0 12px">Dán JSON gồm title, desc, minutes và questions (cùng định dạng như ở Ngân hàng câu hỏi).</p>
     <textarea id="vipImp" spellcheck="false" aria-label="JSON đề VIP"></textarea>
     <label class="small" style="display:block;margin-top:10px">Kỳ thi <select id="vipFmt" style="min-height:44px"></select></label>
     <label style="display:flex;gap:10px;align-items:center;margin-top:12px;min-height:44px"><input type="checkbox" id="vipTier" checked style="width:22px;height:22px"> <span><span class="badge vip">★ VIP</span> Chỉ tài khoản VIP được làm (bỏ chọn để đưa vào mục Đề thi mẫu)</span></label><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="bVipAdd">Lưu đề</button></div>
     <p class="msg" id="vipMsg"></p>
-    <h3 style="margin-top:20px">Các đề đã đăng</h3>
-    <p class="small" style="margin-top:6px">Đề tự xếp theo số ghi trong tên đề. Muốn đổi, thầy bấm ▲ ▼ hoặc gõ số vị trí rồi nhấn Enter. Học sinh thấy đúng thứ tự này.</p>
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px"><button class="btn alt" id="ordAuto" disabled>Xếp lại theo số đề</button><span class="small" id="ordMsg" role="status"></span></div>
-    <div id="vipAdminList"></div>
    </div>
   </div>
- <div class="card" style="margin-top:24px" id="payAdm">
-  <h3>Thanh toán VIP</h3>
-  <p class="msg bad" id="payErr" hidden></p>
-  <h4 style="margin-top:14px">Chờ duyệt <span class="small" id="payWaitN"></span></h4>
-  <p class="small">Thầy mở app ngân hàng, tìm giao dịch có đúng số tiền và nội dung như dưới đây rồi mới bấm Duyệt.</p>
-  <div id="payWait"></div>
-  <h4 style="margin-top:22px">Lịch sử thu <span class="small" id="paySum"></span></h4>
-  <div id="payHist"></div>
-  <h4 style="margin-top:22px">Gói VIP và tài khoản nhận tiền</h4>
-  <p class="small">Mỗi gói mở đề VIP và thi thử của đúng loại đề thầy chọn. Mỗi gói chỉ điền một trong hai ô: số ngày, hoặc dùng đến hết ngày nào. Gói để trống giá thì học sinh không thấy. Muốn giảm giá thì điền ô Giá giảm; hết ngày giảm, gói tự về giá gốc. Để trống hết giá thì trang nâng cấp tự ẩn.</p>
-  <div style="overflow-x:auto"><table class="ltx" id="payTab" style="width:100%;min-width:1190px"></table></div>
-  <div class="two" style="margin-top:10px">
-   <label class="small">Ngân hàng<select id="pyBank" style="width:100%"></select></label>
-   <label class="small">Số tài khoản<input id="pyAcc" inputmode="text" autocomplete="off" style="width:100%"></label>
-   <label class="small">Tên chủ tài khoản<input id="pyName" autocomplete="off" style="width:100%" placeholder="VIET HOA KHONG DAU"></label>
-   <label class="small">Lời nhắn cho học sinh<input id="pyNote" style="width:100%" placeholder="Ví dụ: Thầy duyệt trong vòng 12 giờ"></label>
-  </div>
-  <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap"><button class="btn" id="pySave">Lưu gói và tài khoản</button><button class="btn alt" data-go="pay">Xem trang học sinh thấy</button><span class="small" id="pyMsg"></span></div>
- </div>
- <div id="edHome">
- <div class="card" id="edCard" style="margin-top:24px" hidden>
-  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3>Đang sửa: <span id="edName"></span></h3><button class="btn alt" id="edClose">Đóng</button></div>
-  <div class="two" id="edMeta" style="margin-top:10px">
-   <label class="small">Tên đề<input id="edTitle" style="width:100%"></label>
-   <label class="small">Loại đề<select id="edTier" style="width:100%"><option value="free">Đề thi mẫu (ai cũng làm được)</option><option value="vip">★ Đề VIP (chỉ tài khoản VIP)</option></select></label>
-   <label class="small">Kỳ thi<select id="edFmt" style="width:100%"></select></label>
-   <label class="small">Mô tả<input id="edDesc" style="width:100%"></label>
-   <label class="small">Số phút<input id="edMin" type="number" min="5" max="180" style="width:100%"></label>
-  </div>
-  <div id="edNav" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px">
-   <button class="btn alt" id="edPrev" aria-label="Câu trước">‹</button><select id="edSel"></select><button class="btn alt" id="edNext" aria-label="Câu sau">›</button>
-   <span class="small" id="edInfo"></span>
-  </div>
-  <p class="small" style="margin-top:8px">Công thức viết trong cặp dấu <code>$…$</code>. Hình vẽ hiện dưới dạng <code>[[HÌNH 1]]</code>: giữ nguyên để giữ hình, xóa đi nếu muốn bỏ hình.</p>
-  <div class="two" style="margin-top:8px;align-items:start">
-   <div id="edForm"></div>
-   <div><p class="small"><b>Xem trước</b> (như học sinh thấy khi xem lời giải)</p><div id="edView" class="card" style="background:var(--bg);margin-top:6px"></div></div>
-  </div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center">
-   <button class="btn" id="edSave">Lưu thay đổi</button><span class="small" id="edDirty"></span>
-  </div>
-  <p class="msg" id="edMsg"></p>
- </div>
- </div>
- <div class="card" style="margin-top:24px" id="hkCard">
-  <h3>Cấu trúc đề học kỳ</h3>
-  <p class="small">Dùng cho đề mẫu, đề thi thử và các đề thuộc Học kỳ 1, Học kỳ 2. Cấu trúc đề tốt nghiệp THPT cố định theo quy định của Bộ nên không chỉnh ở đây.</p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn alt" id="hkA">Giống đề tốt nghiệp (12 – 4 – 6)</button><button class="btn alt" id="hkB">Có tự luận 3 điểm (Công văn 7991)</button></div>
-  <div style="overflow-x:auto;margin-top:10px"><table class="ltx" id="hkTab"></table></div>
-  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;align-items:center"><label class="small">Chấm câu Đúng/Sai <select id="hkDs" style="max-width:100%;min-height:44px"><option value="bac">Theo bậc như đề tốt nghiệp (0,1 – 0,25 – 0,5 – 1)</option><option value="deu">Mỗi ý đúng được điểm bằng nhau</option></select></label><label class="small">Thời gian (phút) <input id="hkMin" type="number" min="5" max="180" style="width:80px"></label></div>
-  <p class="small" id="hkSum" style="margin-top:8px"></p>
-  <h4 style="margin-top:18px">Lịch thi học kỳ</h4>
-  <p class="small">Hiện ở trang chủ và trang Đề học kỳ, kèm số ngày còn lại. Qua ngày thi thì tự ẩn.</p>
-  <div class="two" style="margin-top:8px"><label class="small">Tên kỳ thi<input id="hkExName" maxlength="120" style="width:100%"></label><label class="small">Ngày thi<input id="hkExDate" type="date" style="width:100%"></label></div>
-  <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="btn alt" id="hkExSave">Lưu lịch thi</button><span class="small" id="hkExMsg"></span></div>
-  <div style="display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap"><button class="btn" id="hkSave">Lưu cấu trúc</button><span class="small" id="hkMsg"></span></div>
- </div>
- <div class="card" style="margin-top:24px">
-  <h3>Thi thử trực tuyến (★ VIP): ma trận đề</h3>
-  <p class="small">Mỗi lần học sinh VIP bấm "Tạo đề và bắt đầu thi", app rút câu hỏi theo ma trận này thành một đề mới. Mỗi kỳ thi có một ma trận riêng. Thầy đặt số câu cho từng chủ đề; app tự phân câu của mỗi chủ đề vào các dạng cho khớp cấu trúc đề.</p>
-  <label class="small" style="display:block;margin-top:10px">Kỳ thi <select id="mxFmt" style="min-height:44px"></select></label>
-  <div style="overflow-x:auto;margin-top:10px"><table class="ltx" id="mxTable"></table></div>
-  <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;align-items:center"><b class="small">Cấu trúc đề:</b><span id="mxTy" class="small"></span></div>
-  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;align-items:center">
-   <label class="small"><input type="checkbox" id="mxBank"> Lấy câu từ Ngân hàng câu hỏi</label>
-   <label class="small"><input type="checkbox" id="mxExams"> Lấy câu từ các đề đã đăng (kể cả đề ẩn và kho riêng)</label>
-   <label class="small"><input type="checkbox" id="mxMixQ"> Trộn thứ tự câu trong mỗi phần</label>
-   <label class="small"><input type="checkbox" id="mxMixO"> Trộn phương án A–D (câu nhiều lựa chọn)</label>
-  </div>
-  <p class="small" id="mxCheck" style="margin-top:8px"></p>
-  <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="btn" id="mxSave">Lưu ma trận</button><button class="btn alt" id="mx01">Dùng ma trận theo đề mẫu</button><span class="small" id="mxMsg"></span></div>
- </div>
- <div class="card" style="margin-top:24px">
-  <h3>Giới thiệu và liên hệ (chân trang)</h3>
-  <p class="small">Hiện ở cuối mọi trang. Ô nào để trống thì không hiện. Facebook, TikTok dán đường link trang của thầy; Zalo nhập số điện thoại hoặc link zalo.me.</p>
-  <div class="two" style="margin-top:10px">
-   <label class="small">Tên hiển thị<input id="ctName" style="width:100%" placeholder="Ví dụ: Thầy … – Giáo viên Toán"></label>
-   <label class="small">Số điện thoại<input id="ctPhone" style="width:100%" placeholder="Ví dụ: 0912 345 678"></label>
-   <label class="small">Facebook<input id="ctFb" style="width:100%" placeholder="https://www.facebook.com/…"></label>
-   <label class="small">Zalo<input id="ctZalo" style="width:100%" placeholder="Số Zalo hoặc https://zalo.me/…"></label>
-   <label class="small">TikTok<input id="ctTiktok" style="width:100%" placeholder="https://www.tiktok.com/@… hoặc @tên"></label>
-  </div>
-  <label class="small" style="display:block;margin-top:10px">Giới thiệu ngắn<textarea id="ctAbout" rows="3" style="width:100%;font:inherit" placeholder="Vài dòng giới thiệu về trang luyện thi, về thầy…"></textarea></label>
-  <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="btn" id="ctSave">Lưu chân trang</button><span class="small" id="ctMsg"></span></div>
- </div>
- <div class="card" style="margin-top:24px">
-  <h3>Sao lưu và nhập dữ liệu bằng Excel</h3>
-  <p class="small" style="margin:6px 0 12px">Câu hỏi mẫu nằm sẵn trong app. Câu thầy cô thêm, các đề thi, loại tài khoản và tiến độ học sinh lưu trong cơ sở dữ liệu Firebase của app. Xuất file để sao lưu hoặc sửa hàng loạt trên Excel, rồi nhập lại. File xuất ra cũng là file mẫu để soạn câu mới.</p>
-  <div class="stats3" id="dataStats"></div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center">
-   <button class="btn" id="bExport">Xuất file Excel (ngân hàng và đề thi)</button>
-   <label class="btn alt" for="xFile" style="display:inline-flex;align-items:center">Nhập từ file Excel</label>
-   <input type="file" id="xFile" accept=".xlsx,.xls" hidden>
-   <button class="btn alt" id="bMigrate" hidden></button>
-  </div>
-  <p class="msg" id="xMsg"></p>
- </div>
  <div class="card" style="margin-top:24px">
   <h3>Nhập đề từ file LaTeX</h3>
   <p class="small" style="margin:6px 0 12px">Chọn file đề (.tex) và file đáp án, lời giải (.tex). Nếu đáp án nằm chung trong file đề thì chỉ cần chọn file đề. App đọc được cách soạn bằng <code>\cau{…}</code> với môi trường <code>dungsai</code>, lệnh <code>\pa{A}{B}{C}{D}</code>, dòng “Trả lời:”, nhóm “Đọc nội dung sau và trả lời các câu hỏi từ … đến …”, và gói ex_test (<code>\choice</code>, <code>\choiceTF</code>, <code>\shortans</code>, <code>\loigiai</code>). Hình vẽ TikZ (cả bảng biến thiên tkz-tab, đồ thị pgfplots) được app tự vẽ thành hình. Ảnh chèn bằng <code>\includegraphics</code> thì thầy cô chọn thêm các file ảnh ở nút 3 (dạng PNG hoặc JPG, đặt đúng tên như trong file .tex).</p>
@@ -580,13 +475,122 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
    <div id="texView" class="card" style="margin-top:12px;background:var(--bg)"></div>
   </div>
  </div>
- <div class="card" style="margin-top:24px" id="pkCard">
-  <h3>Nhập nhiều đề cùng lúc</h3>
-  <p class="small" style="margin:6px 0 12px">Chọn file gói đề (.json) đã chuyển đổi sẵn, gồm cả hình vẽ. App liệt kê các đề trong gói để thầy cô chọn rồi lưu tất cả trong một lần bấm.</p>
-  <label class="btn alt" for="pkFile" style="display:inline-flex;align-items:center">Chọn file gói đề</label><input type="file" id="pkFile" accept=".json,application/json" hidden>
-  <div id="pkList" style="margin-top:10px"></div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px"><button class="btn" id="pkSave" hidden>Lưu đề lên app</button></div>
-  <p class="msg" id="pkMsg"></p>
+   <div class="card" id="accCard" style="margin-top:24px">
+    <h3>Phân loại tài khoản</h3>
+    <div class="roles">
+     <div><span class="role admin">Quản trị</span><p class="small">Thầy cô quản lý app: phân loại tài khoản, đăng và xóa đề, làm được mọi đề. Gồm các email Gmail ghi trong file firebase-config.js và trong Quy tắc bảo mật Firestore.</p></div>
+     <div><span class="role vip">★ VIP</span><p class="small">Học sinh làm được đề mẫu, thêm đề VIP và thi thử theo ba cấp: VIP Học kỳ, VIP Tốt nghiệp, VIP Tổng hợp (mở tất cả). Nâng bằng tay thì hạn mặc định là 30 ngày, thầy cô sửa được ở ô ngày; để trống là không thời hạn.</p></div>
+     <div><span class="role std">Thông thường</span><p class="small">Mặc định khi học sinh đăng nhập lần đầu: làm đề thi mẫu, luyện tập, sổ lỗi sai.</p></div>
+    </div>
+    <p class="small" style="margin:14px 0 10px">Gõ tên, email hoặc để trống để xem học sinh đã đăng nhập vào app, rồi chọn loại tài khoản cho từng em.</p>
+    <input id="uq" type="search" placeholder="Tìm học sinh theo tên hoặc email" autocomplete="off" aria-label="Tìm học sinh">
+    <div id="uRes"></div>
+    <h3 style="margin-top:20px">Tài khoản VIP hiện có <span class="small" id="vipN"></span></h3>
+    <div id="proList"></div>
+   </div>
+ <div class="card" id="postedCard" style="margin-top:24px">
+  <h3>Sửa câu hỏi và các đề đã đăng</h3>
+  <p class="small" style="margin-top:6px">Bấm Sửa ở một đề để mở khung sửa từng câu ngay bên dưới danh sách.</p>
+    <p class="small" style="margin-top:6px">Đề tự xếp theo số ghi trong tên đề. Muốn đổi, thầy bấm ▲ ▼ hoặc gõ số vị trí rồi nhấn Enter. Học sinh thấy đúng thứ tự này.</p>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px"><button class="btn alt" id="ordAuto" disabled>Xếp lại theo số đề</button><span class="small" id="ordMsg" role="status"></span></div>
+    <div id="vipAdminList"></div>
+ </div>
+ <div id="edHome">
+ <div class="card" id="edCard" style="margin-top:24px" hidden>
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3>Đang sửa: <span id="edName"></span></h3><button class="btn alt" id="edClose">Đóng</button></div>
+  <div class="two" id="edMeta" style="margin-top:10px">
+   <label class="small">Tên đề<input id="edTitle" style="width:100%"></label>
+   <label class="small">Loại đề<select id="edTier" style="width:100%"><option value="free">Đề thi mẫu (ai cũng làm được)</option><option value="vip">★ Đề VIP (chỉ tài khoản VIP)</option></select></label>
+   <label class="small">Kỳ thi<select id="edFmt" style="width:100%"></select></label>
+   <label class="small">Mô tả<input id="edDesc" style="width:100%"></label>
+   <label class="small">Số phút<input id="edMin" type="number" min="5" max="180" style="width:100%"></label>
+  </div>
+  <div id="edNav" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px">
+   <button class="btn alt" id="edPrev" aria-label="Câu trước">‹</button><select id="edSel"></select><button class="btn alt" id="edNext" aria-label="Câu sau">›</button>
+   <span class="small" id="edInfo"></span>
+  </div>
+  <p class="small" style="margin-top:8px">Công thức viết trong cặp dấu <code>$…$</code>. Hình vẽ hiện dưới dạng <code>[[HÌNH 1]]</code>: giữ nguyên để giữ hình, xóa đi nếu muốn bỏ hình.</p>
+  <div class="two" style="margin-top:8px;align-items:start">
+   <div id="edForm"></div>
+   <div><p class="small"><b>Xem trước</b> (như học sinh thấy khi xem lời giải)</p><div id="edView" class="card" style="background:var(--bg);margin-top:6px"></div></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center">
+   <button class="btn" id="edSave">Lưu thay đổi</button><span class="small" id="edDirty"></span>
+  </div>
+  <p class="msg" id="edMsg"></p>
+ </div>
+ </div>
+ <div class="card" style="margin-top:24px" id="payAdm">
+  <h3>Thanh toán VIP</h3>
+  <p class="msg bad" id="payErr" hidden></p>
+  <h4 style="margin-top:14px">Chờ duyệt <span class="small" id="payWaitN"></span></h4>
+  <p class="small">Thầy mở app ngân hàng, tìm giao dịch có đúng số tiền và nội dung như dưới đây rồi mới bấm Duyệt.</p>
+  <div id="payWait"></div>
+  <h4 style="margin-top:22px">Lịch sử thu <span class="small" id="paySum"></span></h4>
+  <div id="payHist"></div>
+  <h4 style="margin-top:22px">Gói VIP và tài khoản nhận tiền</h4>
+  <p class="small">Mỗi gói mở đề VIP và thi thử của đúng loại đề thầy chọn. Mỗi gói chỉ điền một trong hai ô: số ngày, hoặc dùng đến hết ngày nào. Gói để trống giá thì học sinh không thấy. Muốn giảm giá thì điền ô Giá giảm; hết ngày giảm, gói tự về giá gốc. Để trống hết giá thì trang nâng cấp tự ẩn.</p>
+  <div style="overflow-x:auto"><table class="ltx" id="payTab" style="width:100%;min-width:1190px"></table></div>
+  <div class="two" style="margin-top:10px">
+   <label class="small">Ngân hàng<select id="pyBank" style="width:100%"></select></label>
+   <label class="small">Số tài khoản<input id="pyAcc" inputmode="text" autocomplete="off" style="width:100%"></label>
+   <label class="small">Tên chủ tài khoản<input id="pyName" autocomplete="off" style="width:100%" placeholder="VIET HOA KHONG DAU"></label>
+   <label class="small">Lời nhắn cho học sinh<input id="pyNote" style="width:100%" placeholder="Ví dụ: Thầy duyệt trong vòng 12 giờ"></label>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap"><button class="btn" id="pySave">Lưu gói và tài khoản</button><button class="btn alt" data-go="pay">Xem trang học sinh thấy</button><span class="small" id="pyMsg"></span></div>
+ </div>
+ <div class="card" style="margin-top:24px">
+  <h3>Giới thiệu và liên hệ (chân trang)</h3>
+  <p class="small">Hiện ở cuối mọi trang. Ô nào để trống thì không hiện. Facebook, TikTok dán đường link trang của thầy; Zalo nhập số điện thoại hoặc link zalo.me.</p>
+  <div class="two" style="margin-top:10px">
+   <label class="small">Tên hiển thị<input id="ctName" style="width:100%" placeholder="Ví dụ: Thầy … – Giáo viên Toán"></label>
+   <label class="small">Số điện thoại<input id="ctPhone" style="width:100%" placeholder="Ví dụ: 0912 345 678"></label>
+   <label class="small">Facebook<input id="ctFb" style="width:100%" placeholder="https://www.facebook.com/…"></label>
+   <label class="small">Zalo<input id="ctZalo" style="width:100%" placeholder="Số Zalo hoặc https://zalo.me/…"></label>
+   <label class="small">TikTok<input id="ctTiktok" style="width:100%" placeholder="https://www.tiktok.com/@… hoặc @tên"></label>
+  </div>
+  <label class="small" style="display:block;margin-top:10px">Giới thiệu ngắn<textarea id="ctAbout" rows="3" style="width:100%;font:inherit" placeholder="Vài dòng giới thiệu về trang luyện thi, về thầy…"></textarea></label>
+  <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="btn" id="ctSave">Lưu chân trang</button><span class="small" id="ctMsg"></span></div>
+ </div>
+ <div class="card" style="margin-top:24px">
+  <h3>Sao lưu và nhập dữ liệu bằng Excel</h3>
+  <p class="small" style="margin:6px 0 12px">Câu hỏi mẫu nằm sẵn trong app. Câu thầy cô thêm, các đề thi, loại tài khoản và tiến độ học sinh lưu trong cơ sở dữ liệu Firebase của app. Xuất file để sao lưu hoặc sửa hàng loạt trên Excel, rồi nhập lại. File xuất ra cũng là file mẫu để soạn câu mới.</p>
+  <div class="stats3" id="dataStats"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center">
+   <button class="btn" id="bExport">Xuất file Excel (ngân hàng và đề thi)</button>
+   <label class="btn alt" for="xFile" style="display:inline-flex;align-items:center">Nhập từ file Excel</label>
+   <input type="file" id="xFile" accept=".xlsx,.xls" hidden>
+   <button class="btn alt" id="bMigrate" hidden></button>
+  </div>
+  <p class="msg" id="xMsg"></p>
+ </div>
+ <div class="card" style="margin-top:24px" id="hkCard">
+  <h3>Cấu trúc đề học kỳ</h3>
+  <p class="small">Dùng cho đề mẫu, đề thi thử và các đề thuộc Học kỳ 1, Học kỳ 2. Cấu trúc đề tốt nghiệp THPT cố định theo quy định của Bộ nên không chỉnh ở đây.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn alt" id="hkA">Giống đề tốt nghiệp (12 – 4 – 6)</button><button class="btn alt" id="hkB">Có tự luận 3 điểm (Công văn 7991)</button></div>
+  <div style="overflow-x:auto;margin-top:10px"><table class="ltx" id="hkTab"></table></div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;align-items:center"><label class="small">Chấm câu Đúng/Sai <select id="hkDs" style="max-width:100%;min-height:44px"><option value="bac">Theo bậc như đề tốt nghiệp (0,1 – 0,25 – 0,5 – 1)</option><option value="deu">Mỗi ý đúng được điểm bằng nhau</option></select></label><label class="small">Thời gian (phút) <input id="hkMin" type="number" min="5" max="180" style="width:80px"></label></div>
+  <p class="small" id="hkSum" style="margin-top:8px"></p>
+  <h4 style="margin-top:18px">Lịch thi học kỳ</h4>
+  <p class="small">Hiện ở trang chủ và trang Đề học kỳ, kèm số ngày còn lại. Qua ngày thi thì tự ẩn.</p>
+  <div class="two" style="margin-top:8px"><label class="small">Tên kỳ thi<input id="hkExName" maxlength="120" style="width:100%"></label><label class="small">Ngày thi<input id="hkExDate" type="date" style="width:100%"></label></div>
+  <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="btn alt" id="hkExSave">Lưu lịch thi</button><span class="small" id="hkExMsg"></span></div>
+  <div style="display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap"><button class="btn" id="hkSave">Lưu cấu trúc</button><span class="small" id="hkMsg"></span></div>
+ </div>
+ <div class="card" style="margin-top:24px">
+  <h3>Thi thử trực tuyến (★ VIP): ma trận đề</h3>
+  <p class="small">Mỗi lần học sinh VIP bấm "Tạo đề và bắt đầu thi", app rút câu hỏi theo ma trận này thành một đề mới. Mỗi kỳ thi có một ma trận riêng. Thầy đặt số câu cho từng chủ đề; app tự phân câu của mỗi chủ đề vào các dạng cho khớp cấu trúc đề.</p>
+  <label class="small" style="display:block;margin-top:10px">Kỳ thi <select id="mxFmt" style="min-height:44px"></select></label>
+  <div style="overflow-x:auto;margin-top:10px"><table class="ltx" id="mxTable"></table></div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;align-items:center"><b class="small">Cấu trúc đề:</b><span id="mxTy" class="small"></span></div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;align-items:center">
+   <label class="small"><input type="checkbox" id="mxBank"> Lấy câu từ Ngân hàng câu hỏi</label>
+   <label class="small"><input type="checkbox" id="mxExams"> Lấy câu từ các đề đã đăng (kể cả đề ẩn và kho riêng)</label>
+   <label class="small"><input type="checkbox" id="mxMixQ"> Trộn thứ tự câu trong mỗi phần</label>
+   <label class="small"><input type="checkbox" id="mxMixO"> Trộn phương án A–D (câu nhiều lựa chọn)</label>
+  </div>
+  <p class="small" id="mxCheck" style="margin-top:8px"></p>
+  <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="btn" id="mxSave">Lưu ma trận</button><button class="btn alt" id="mx01">Dùng ma trận theo đề mẫu</button><span class="small" id="mxMsg"></span></div>
  </div>
  </div></section>
 </main>
