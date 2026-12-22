@@ -414,7 +414,7 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
 <main id="v-pay" class="view">
  <section class="band"><div class="wrap">
   <h2>Nâng cấp tài khoản VIP</h2>
-  <p class="small" style="margin-top:6px">Mỗi gói mở đề VIP và thi thử trực tuyến của loại đề ghi trên gói: đề học kỳ, đề tốt nghiệp, hoặc cả hai.</p>
+  <p class="small" style="margin-top:6px">VIP Học kỳ mở toàn bộ đề VIP và thi thử trực tuyến Học kỳ 1, Học kỳ 2. VIP Tốt nghiệp mở toàn bộ đề VIP và thi thử tốt nghiệp. VIP Tổng hợp mở tất cả.</p>
   <div id="payState"></div>
   <div id="payPlans" class="plans"></div>
   <div id="payBox"></div>
@@ -431,7 +431,7 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
     <h3>Phân loại tài khoản</h3>
     <div class="roles">
      <div><span class="role admin">Quản trị</span><p class="small">Thầy cô quản lý app: phân loại tài khoản, đăng và xóa đề, làm được mọi đề. Gồm các email Gmail ghi trong file firebase-config.js và trong Quy tắc bảo mật Firestore.</p></div>
-     <div><span class="role vip">★ VIP</span><p class="small">Học sinh làm được đề mẫu, thêm đề VIP và thi thử của loại đề đã mở: Học kỳ, Tốt nghiệp hoặc cả hai. Nâng bằng tay thì hạn mặc định là 30 ngày, thầy cô sửa được ở ô ngày; để trống là không thời hạn.</p></div>
+     <div><span class="role vip">★ VIP</span><p class="small">Học sinh làm được đề mẫu, thêm đề VIP và thi thử theo ba cấp: VIP Học kỳ, VIP Tốt nghiệp, VIP Tổng hợp (mở tất cả). Nâng bằng tay thì hạn mặc định là 30 ngày, thầy cô sửa được ở ô ngày; để trống là không thời hạn.</p></div>
      <div><span class="role std">Thông thường</span><p class="small">Mặc định khi học sinh đăng nhập lần đầu: làm đề thi mẫu, luyện tập, sổ lỗi sai.</p></div>
     </div>
     <p class="small" style="margin:14px 0 10px">Gõ tên, email hoặc để trống để xem học sinh đã đăng nhập vào app, rồi chọn loại tài khoản cho từng em.</p>
@@ -664,7 +664,7 @@ async function pullState(){
 const SC={hk:"Học kỳ",tn:"Tốt nghiệp"},SK=Object.keys(SC),PSC={hk:["hk"],tn:["tn"],all:["hk","tn"]},PSN={hk:"Đề học kỳ 1 và 2",tn:"Đề tốt nghiệp THPT",all:"Đề học kỳ và tốt nghiệp"};
 const scOf=f=>f==="tn"?"tn":"hk";
 const hasPro=f=>acc.admin||(f?acc.sc[scOf(f)]!==undefined:acc.pro);
-const scName=L=>L.length>1?"★ VIP":"★ VIP "+SC[L[0]];
+const scName=L=>L.length>1?"★ VIP Tổng hợp":"★ VIP "+SC[L[0]];
 const ROLE={admin:"Quản trị",vip:"★ VIP",std:"Thông thường"};
 const role=()=>acc.admin?"admin":acc.pro?"vip":"std";
 function drawAcct(){
@@ -1760,7 +1760,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-cfix]");if
    pro/<uid>       {pro,at,sc:{hk,tn}}: hạn riêng của từng quyền, null = không thời hạn, thiếu khóa = không có quyền.
                    Bản ghi cũ không có sc: until chung cho cả hai quyền */
 const BANKS=[["970425","ABBANK"],["970416","ACB"],["970405","Agribank"],["970409","Bac A Bank"],["970438","BaoViet Bank"],["970454","BVBank"],["970418","BIDV"],["546034","CAKE by VPBank"],["970446","Co-opBank"],["970431","Eximbank"],["970437","HDBank"],["970452","KienlongBank"],["970449","LPBank"],["963369","Liobank"],["970422","MB Bank"],["970414","MBV"],["970426","MSB"],["970428","Nam A Bank"],["970419","NCB"],["970448","OCB"],["970430","PGBank"],["970412","PVcomBank"],["970403","Sacombank"],["970400","SaigonBank"],["970429","SCB"],["970440","SeABank"],["970443","SHB"],["970424","Shinhan Bank"],["970407","Techcombank"],["963388","Timo"],["970423","TPBank"],["546035","Ubank by VPBank"],["970441","VIB"],["970427","VietABank"],["970433","VietBank"],["970436","Vietcombank"],["970415","VietinBank"],["970406","Vikki Bank"],["970432","VPBank"]];
-const PLAN0={p1:{name:"Gói Học kỳ",sc:"hk",price:29000,sale:19000,saleEnd:"2026-12-28",days:30,date:""},p2:{name:"Gói Tốt nghiệp",sc:"tn",price:39000,days:30,date:""},p3:{name:"Gói Học kỳ + Tốt nghiệp",sc:"all",price:49000,days:30,date:""}};
+const PLAN0={p1:{name:"VIP Học kỳ",sc:"hk",price:29000,sale:19000,saleEnd:"2026-12-28",days:30,date:""},p2:{name:"VIP Tốt nghiệp",sc:"tn",price:39000,days:30,date:""},p3:{name:"VIP Tổng hợp",sc:"all",price:49000,days:30,date:""}};
 let payPlans={},payNote="",payBank=null,payOrder=null,payWait=[],payHist=null,payHistN=20,payPick=null,pyDirty=false,payErr="",proInfo={};
 const DAY=864e5,vnd=n=>(+n||0).toLocaleString("vi-VN")+"đ";
 const ms=t=>!t?0:typeof t==="number"?t:t.toMillis?t.toMillis():0;
@@ -1773,7 +1773,7 @@ const proAll=d=>{const o={};if(d&&d.pro===true)SK.forEach(k=>{if(!d.sc)o[k]=ms(d
 const proSc=d=>{const o=proAll(d);SK.forEach(k=>{if(o[k]&&o[k]<=Date.now())delete o[k]});return o};
 const proOn=d=>Object.keys(proSc(d)).length>0;
 const scEnds=o=>{const K=SK.filter(k=>o[k]!==undefined),t=k=>o[k]?"đến hết "+dmy(o[k]):"không thời hạn";return K.length===2&&t("hk")===t("tn")?"đề học kỳ và tốt nghiệp "+t("hk"):K.map(k=>`đề ${SC[k].toLowerCase()} ${t(k)}`).join(", ")};
-const planName=n=>/^gói\s/i.test(n)?n:"Gói "+n;
+const planName=n=>/^(gói|vip)\s/i.test(n)?n:"Gói "+n;
 const planSc=p=>PSC[p.sc]?p.sc:"all";
 /* Giá giảm áp dụng đến hết ngày saleEnd (trống = đến khi thầy bỏ); yêu cầu đã gửi tính theo giá lúc gửi */
 const onSale=(p,t)=>p.sale>0&&p.sale<p.price&&(!p.saleEnd||(t||Date.now())<=endDay(p.saleEnd));
@@ -2025,7 +2025,7 @@ function uRow(id,name){const d=document.createElement("div");d.className="urow";
  const s=document.createElement("span");s.textContent=name+" ";const tg=document.createElement("span");const r=me?"admin":on?"vip":"std";tg.className="role "+r;const o=proSc(proInfo[id]),has=on?(o.hk!==undefined&&o.tn!==undefined?"all":Object.keys(o)[0]):"std";tg.textContent=r==="vip"?scName(Object.keys(o)):ROLE[r];s.appendChild(tg);d.appendChild(s);
  if(me)return d;
  const g=document.createElement("span");g.className="seg";g.setAttribute("role","group");g.setAttribute("aria-label","Loại tài khoản của "+name);
- [["std","Thông thường"],["hk","★ Học kỳ"],["tn","★ Tốt nghiệp"],["all","★ Cả hai"]].map(x=>[...x,x[0]===has]).forEach(([k,l,p])=>{const b=document.createElement("button");b.textContent=l;b.className=k==="std"?"":"v";b.setAttribute("aria-pressed",p);b.dataset.pid=id;b.dataset.to=k;g.appendChild(b)});
+ [["std","Thông thường"],["hk","★ Học kỳ"],["tn","★ Tốt nghiệp"],["all","★ Tổng hợp"]].map(x=>[...x,x[0]===has]).forEach(([k,l,p])=>{const b=document.createElement("button");b.textContent=l;b.className=k==="std"?"":"v";b.setAttribute("aria-pressed",p);b.dataset.pid=id;b.dataset.to=k;g.appendChild(b)});
  SK.forEach(k=>{if(o[k]!==undefined)d.appendChild(untilBox(id,k))});d.appendChild(g);return d}
 async function drawUsers(q){
  const box=$("uRes");if(!acc.db||!acc.admin)return;

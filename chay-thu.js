@@ -10,9 +10,9 @@ const VAI={khach:null,hs:{uid:"hs-thu",displayName:"Học sinh thử",email:"hoc
 window.ADMIN_EMAILS=["quantri@chaythu.vn"];
 const seed=()=>({role:"khach",d:{"pro/vip-thu":{pro:true,at:1},"stats/visits":{total:0,users:0},
  "users/hs-thu":{name:"Học sinh thử",email:"hocsinh@chaythu.vn"},"users/vip-thu":{name:"Học sinh VIP thử",email:"vip@chaythu.vn"},
- "pay/plans":{plans:{p1:{name:"Gói Học kỳ",sc:"hk",price:29000,sale:19000,saleEnd:"2026-12-28",days:30,date:""},p2:{name:"Gói Tốt nghiệp",sc:"tn",price:39000,days:30,date:""},p3:{name:"Gói Học kỳ + Tốt nghiệp",sc:"all",price:49000,days:30,date:""}},note:"Đây là bản chạy thử, em đừng chuyển tiền thật."}}});
+ "pay/plans":{plans:{p1:{name:"VIP Học kỳ",sc:"hk",price:29000,sale:19000,saleEnd:"2026-12-28",days:30,date:""},p2:{name:"VIP Tốt nghiệp",sc:"tn",price:39000,days:30,date:""},p3:{name:"VIP Tổng hợp",sc:"all",price:49000,days:30,date:""}},note:"Đây là bản chạy thử, em đừng chuyển tiền thật."}}});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.d)S=seed();
-if(((S.d["pay/plans"]||{}).plans||{p1:{sale:0}}).p1&&S.d["pay/plans"].plans.p1.sale===undefined)S.d["pay/plans"]=seed().d["pay/plans"];
+{const p=((S.d["pay/plans"]||{}).plans||{}).p1;if(p&&/^(Gói|Tài khoản) /.test(p.name))S.d["pay/plans"]=seed().d["pay/plans"]}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 class Ts{constructor(m){this.m=m}toMillis(){return this.m}toJSON(){return {_ts:this.m}}static fromMillis(m){return new Ts(m)}}
 const out=x=>Array.isArray(x)?x.map(out):x&&typeof x==="object"?("_ts" in x?new Ts(x._ts):Object.fromEntries(Object.entries(x).map(([k,v])=>[k,out(v)]))):x;
