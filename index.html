@@ -504,7 +504,9 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
  </div>
  <div class="card" id="postedCard" style="margin-top:24px">
   <h3>Sửa câu hỏi và các đề đã đăng</h3>
-  <p class="small" style="margin-top:6px">Bấm Sửa ở một đề để mở khung sửa từng câu ngay bên dưới danh sách.</p>
+  <div class="filters" id="adFmt" role="group" aria-label="Lọc theo kỳ thi"></div>
+  <div class="filters" id="adTier" role="group" aria-label="Lọc theo loại đề" style="margin-top:8px"></div>
+  <p class="small" style="margin-top:10px">Bấm Sửa ở một đề để mở khung sửa từng câu ngay bên dưới danh sách.</p>
     <p class="small" style="margin-top:6px">Đề tự xếp theo số ghi trong tên đề. Muốn đổi, thầy bấm ▲ ▼ hoặc gõ số vị trí rồi nhấn Enter. Học sinh thấy đúng thứ tự này.</p>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px"><button class="btn alt" id="ordAuto" disabled>Xếp lại theo số đề</button><span class="small" id="ordMsg" role="status"></span></div>
     <div id="vipAdminList"></div>
@@ -1588,8 +1590,8 @@ $("vipAdminList").addEventListener("click",async e=>{
 const BUILTIN=FKEYS.map(f=>["mau-"+f,f,`Đề mẫu ${FMT[f]} số 01`]).concat([["mau-ngau-nhien","tn","Đề tổng hợp ngẫu nhiên"]]);
 const biHidden=k=>!!(siteCfg.hide&&siteCfg.hide[k]);
 function drawBuiltin(){const va=$("vipAdminList");if(!va||!acc.admin)return;
- BUILTIN.map(([k,,t])=>[k,t+" (cài sẵn)"]).forEach(([k,t])=>{const d=document.createElement("div");d.className="urow";
-  const s=document.createElement("span");s.innerHTML=`<span class="badge free">ĐỀ MẪU</span> `+esc(t)+(biHidden(k)?` <span class="small">· đang ẩn</span>`:"");d.appendChild(s);
+ BUILTIN.filter(([,f])=>adShow(f,0)).forEach(([k,f,n])=>{const t=n+" (cài sẵn)";const d=document.createElement("div");d.className="urow";
+  const s=document.createElement("span");s.innerHTML=`<span class="badge free">ĐỀ MẪU</span> <span class="tag">${FMT[f]}</span> `+esc(t)+(biHidden(k)?` <span class="small">· đang ẩn</span>`:"");d.appendChild(s);
   const b=document.createElement("button");b.className="btn alt";b.dataset.bi=k;b.textContent=biHidden(k)?"Hiện lại":"Ẩn đề";d.appendChild(b);va.appendChild(d)})}
 $("vipAdminList").addEventListener("click",async e=>{const b=e.target.closest("[data-bi]");if(!b||!acc.db||!acc.admin)return;const k=b.dataset.bi;b.disabled=true;
  try{await acc.db.doc("meta/settings").set({hide:{[k]:!biHidden(k)}},{merge:true})}catch(err){b.textContent="Lỗi, thử lại"}b.disabled=false});
@@ -2115,11 +2117,23 @@ function sortExams(L){
  // đề mới chưa có trong thứ tự thầy đặt: chen ngay sau đề có số nhỏ hơn gần cuối nhất
  S.filter(v=>!at.has(v.id)).forEach(v=>{let i=out.length-1;while(i>=0&&exCmp(out[i],v)>0)i--;out.splice(i+1,0,v)});return out}
 const exGroup=v=>v.kho?2:isVip(v)?1:0;
+/* Bộ lọc danh sách đề ở trang Quản trị: kỳ thi và loại đề (0 mẫu, 1 VIP, 2 kho riêng), nhớ trên máy */
+const AK="onthi12.adFilter";let adF=Object.assign({f:"hk1",g:"all"},load(AK,{}));
+const adShow=(f,g)=>(adF.f==="all"||adF.f===f)&&(adF.g==="all"||+adF.g===g);
+function drawAdFilter(){
+ const L=vipExams.map(v=>[fmtOf(v),exGroup(v)]).concat(BUILTIN.map(b=>[b[1],0])),kho=L.some(x=>x[1]===2);if(!kho&&+adF.g===2)adF.g="all";
+ const chip=(a,k,t,n)=>`<button class="chip" data-${a}="${k}" aria-pressed="${String(adF[a==="af"?"f":"g"])===String(k)}">${t} (${n})</button>`;
+ $("adFmt").innerHTML=[["all","Mọi kỳ thi"],...["hk1","hk2","tn"].map(k=>[k,FMT[k]])].map(([k,t])=>chip("af",k,t,L.filter(x=>k==="all"||x[0]===k).length)).join("");
+ const M=L.filter(x=>adF.f==="all"||x[0]===adF.f);
+ $("adTier").innerHTML=[["all","Mọi loại đề"],[0,"Đề mẫu"],[1,"★ Đề VIP"],...(kho?[[2,"Kho riêng"]]:[])].map(([k,t])=>chip("ag",k,t,M.filter(x=>k==="all"||x[1]===k).length)).join("")}
+$("postedCard").addEventListener("click",e=>{const b=e.target.closest("[data-af],[data-ag]");if(!b)return;const a=b.dataset.af!==undefined;if(a)adF.f=b.dataset.af;else adF.g=b.dataset.ag;save(AK,adF);$("ordMsg").textContent="";drawPosted();$("postedCard").querySelector(a?`[data-af="${adF.f}"]`:`[data-ag="${adF.g}"]`).focus()});
 const adminExams=()=>[0,1,2].flatMap(g=>sortExams(vipExams.filter(v=>exGroup(v)===g)));
 let ordBusy=false;
 async function moveExam(id,to){
- const A=adminExams(),v=A.find(x=>x.id===id);if(!v||ordBusy)return;const G=A.filter(x=>exGroup(x)===exGroup(v)),i=G.indexOf(v);to=Math.max(0,Math.min(G.length-1,to));if(i===to){drawAdmin();return}
- G.splice(i,1);G.splice(to,0,v);const order=[0,1,2].flatMap(g=>g===exGroup(v)?G:A.filter(x=>exGroup(x)===g)).map(x=>x.id);await saveOrder(order,`Đã chuyển “${v.title}” đến vị trí ${to+1}.`)}
+ const A=adminExams(),v=A.find(x=>x.id===id);if(!v||ordBusy)return;const G=A.filter(x=>exGroup(x)===exGroup(v));
+ /* vị trí tính trong danh sách đang lọc; các đề đang ẩn vì bộ lọc giữ nguyên chỗ */
+ const on=x=>adShow(fmtOf(x),exGroup(x)),V=G.filter(on),slot=G.map((x,k)=>on(x)?k:-1).filter(k=>k>=0),i=V.indexOf(v);if(i<0)return;to=Math.max(0,Math.min(V.length-1,to));if(i===to){drawAdmin();return}
+ V.splice(i,1);V.splice(to,0,v);slot.forEach((k,j)=>G[k]=V[j]);const order=[0,1,2].flatMap(g=>g===exGroup(v)?G:A.filter(x=>exGroup(x)===g)).map(x=>x.id);await saveOrder(order,`Đã chuyển “${v.title}” đến vị trí ${to+1}.`)}
 async function saveOrder(order,msg){ordBusy=true;const m=$("ordMsg");m.textContent="Đang lưu…";
  try{await acc.db.doc("meta/settings").set({order},{mergeFields:["order"]});m.textContent=msg}catch(e){m.textContent="Lưu không được: "+(e.message||e)}ordBusy=false;$("ordAuto").disabled=!(siteCfg.order||[]).length}
 $("ordAuto").onclick=()=>ask("Xếp lại theo số đề?","Thứ tự thầy đã đổi bằng tay sẽ được bỏ, các đề xếp lại theo số ghi trong tên đề.","Xếp lại",()=>saveOrder([],"Đã xếp lại theo số đề."));
@@ -2202,6 +2216,13 @@ async function drawUsers(q){
  box.innerHTML="";if(!hits.length){box.innerHTML=`<p class="small" style="margin-top:8px">Không tìm thấy ai. Học sinh cần mở app và đăng nhập bằng Google ít nhất một lần thì mới hiện ở đây.</p>`;return}
  hits.slice(0,30).forEach(h=>{if(h&&h.id)box.appendChild(uRow(h.id,h.name||"Người dùng"))});
 }
+function drawPosted(){
+ const va=$("vipAdminList");va.innerHTML="";drawAdFilter();
+ const AE=adminExams().filter(v=>adShow(fmtOf(v),exGroup(v)));$("ordAuto").disabled=!(siteCfg.order||[]).length;AE.forEach(v=>{const d=document.createElement("div");d.className="urow";const GE=AE.filter(x=>exGroup(x)===exGroup(v));const s=document.createElement("span");s.innerHTML=(isVip(v)?`<span class="badge vip">★ VIP</span> `:`<span class="badge free">ĐỀ MẪU</span> `)+`<span class="tag">${FMT[fmtOf(v)]}</span> `+esc(`${v.title||v.id} · ${(v.questions||[]).length} câu`);d.appendChild(s);
+  const g=document.createElement("span");g.style.cssText="display:flex;gap:8px;flex-wrap:wrap";if(v.kho)s.innerHTML+=` <span class="small">· kho riêng của ngân hàng${v.hidden?"":" (đang hiện trong thư viện)"}</span>`;else if(v.hidden)s.innerHTML+=` <span class="small">· đang ẩn</span>`;g.innerHTML=ordBox(v,GE.indexOf(v),GE.length)+`<button class="btn" data-vedit="${esc(v.id)}">Sửa</button><button class="btn alt" data-vtier="${esc(v.id)}">${isVip(v)?"Chuyển sang Đề mẫu":"Chuyển sang ★ VIP"}</button><button class="btn alt" data-vhide="${esc(v.id)}">${v.hidden?"Hiện lại":"Ẩn đề"}</button><button class="btn alt" data-vdel="${esc(v.id)}">Xóa đề</button>`;d.appendChild(g);va.appendChild(d)});
+ drawBuiltin();
+ if(!va.children.length)va.innerHTML=`<p class="small" style="margin-top:12px">Không có đề nào khớp bộ lọc này.</p>`;
+}
 async function drawAdmin(){
  if(!acc.admin)return;
  const pl=$("proList"),nm=await names(proIds);pl.innerHTML="";
@@ -2210,10 +2231,7 @@ async function drawAdmin(){
  const ns=vipExams.reduce((t,v)=>t+(v.questions||[]).length,0);
  $("dataStats").innerHTML=[[BASE.length,"câu mẫu cài sẵn"],[extra.questions.filter(q=>!BID.has(q.id)).length,"câu thầy cô thêm"],[vipExams.length,"đề thi"],[ns,"câu trong các đề"]].map(([n,l])=>`<span><b>${n}</b>${l}</span>`).join("");
  const lm=$("bMigrate");lm.hidden=!localExtra.questions.length;lm.textContent=`Chuyển ${localExtra.questions.length} câu đang lưu trên trình duyệt này lên app`;
- const va=$("vipAdminList");va.innerHTML=vipExams.length?"":`<p class="small" style="margin-top:8px">Chưa đăng đề nào.</p>`;
- const AE=adminExams();$("ordAuto").disabled=!(siteCfg.order||[]).length;AE.forEach(v=>{const d=document.createElement("div");d.className="urow";const GE=AE.filter(x=>exGroup(x)===exGroup(v));const s=document.createElement("span");s.innerHTML=(isVip(v)?`<span class="badge vip">★ VIP</span> `:`<span class="badge free">ĐỀ MẪU</span> `)+esc(`${v.title||v.id} · ${(v.questions||[]).length} câu`);d.appendChild(s);
-  const g=document.createElement("span");g.style.cssText="display:flex;gap:8px;flex-wrap:wrap";if(v.kho)s.innerHTML+=` <span class="small">· kho riêng của ngân hàng${v.hidden?"":" (đang hiện trong thư viện)"}</span>`;else if(v.hidden)s.innerHTML+=` <span class="small">· đang ẩn</span>`;g.innerHTML=ordBox(v,GE.indexOf(v),GE.length)+`<button class="btn" data-vedit="${esc(v.id)}">Sửa</button><button class="btn alt" data-vtier="${esc(v.id)}">${isVip(v)?"Chuyển sang Đề mẫu":"Chuyển sang ★ VIP"}</button><button class="btn alt" data-vhide="${esc(v.id)}">${v.hidden?"Hiện lại":"Ẩn đề"}</button><button class="btn alt" data-vdel="${esc(v.id)}">Xóa đề</button>`;d.appendChild(g);va.appendChild(d)});
- drawBuiltin();drawMockAdmin();syncStat();drawPayAdmin();
+ drawPosted();drawMockAdmin();syncStat();drawPayAdmin();
  if(!$("vipImp").value)$("vipImp").placeholder=JSON.stringify({id:"de-vip-02",title:"Đề VIP 02",desc:"Mô tả ngắn",minutes:90,groups:{},questions:SAMPLE.questions.slice(0,2)},null,1);
 }
 let uqT=null;
