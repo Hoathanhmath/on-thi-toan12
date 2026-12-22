@@ -70,9 +70,10 @@ service cloud.firestore {
       allow write: if signedIn() && request.auth.uid == uid;
     }
 
-    // Tiến độ làm bài của từng học sinh: chỉ chính em đó đọc/ghi.
+    // Tiến độ và bài làm của từng học sinh: chính em đó đọc/ghi, Quản trị chỉ xem.
     match /data/users/{uid}/{doc} {
-      allow read, write: if signedIn() && request.auth.uid == uid;
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if signedIn() && request.auth.uid == uid;
     }
 
     // Lượt truy cập.
