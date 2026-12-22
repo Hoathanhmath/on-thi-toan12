@@ -185,6 +185,7 @@ table.ltx{border-collapse:collapse;margin:8px 0}table.ltx td{border:1px solid va
 .vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:20px}
 .vcard{background:var(--panel);border-radius:18px;padding:20px;display:grid;gap:10px;align-content:start;border:2px solid transparent}
 .vcard.lock{opacity:.85}
+.urow .dbox input[type=text]{border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}.dbox{position:relative;display:inline-flex;gap:4px;align-items:center}.dbox input[type=text]{width:8.2em;min-height:44px;padding:0 10px}.dbox input.bad{border-color:var(--bad)!important;outline:2px solid var(--bad)}.dbox button{min-height:44px;min-width:36px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}.dbox button[hidden]{display:none}.dbox input[type=date]{position:absolute!important;right:0;bottom:0;width:36px!important;min-width:0!important;height:44px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}
 .ctmhead{display:grid;gap:2px;text-align:center;margin:16px 0 10px}.ctmhead b{font-size:18px}.ctmswipe{display:none}
 .ctm{border-collapse:collapse;width:100%;min-width:1060px;font-size:15px;line-height:1.35;background:var(--bg)}.ctm th,.ctm td{border:1px solid light-dark(#8b93b8,#5a6394);padding:6px 5px;text-align:center;vertical-align:middle}.ctm thead th,.ctm tfoot th{background:light-dark(#e4e8ff,#22295a)}.ctm .l{text-align:left;min-width:150px}.ctm .c{font-size:14px;white-space:nowrap}
 @media(max-width:1130px){.ctmswipe{display:block}}
@@ -747,6 +748,28 @@ const LET="ABCDEF";
 const math=el=>{try{renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})}catch(e){}};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const fmtNum=n=>String(Math.round(n*100)/100).replace(".",",");
+/* Lịch sử cũ lưu ngày dạng 5/1/2027: thêm số 0 cho đủ dd/mm/yyyy */
+const dd2=s=>String(s||"").replace(/\b\d\b(?=\/)/g,"0$&");
+/* Ô ngày dd/mm/yyyy: ô date của trình duyệt hiện theo ngôn ngữ máy nên chỉ dùng để giữ giá trị (yyyy-mm-dd) và mở lịch; người dùng gõ ở ô chữ bên cạnh.
+   Gõ sai hoặc dở thì giá trị cũ giữ nguyên và ô chữ có class bad, nơi lưu phải kiểm tra bằng dateBad() */
+const parseDmy=t=>{const m=/^(\d{1,2})[\/\-. ](\d{1,2})[\/\-. ](\d{4})$/.exec(t.trim());if(!m)return "";const [d,mo,y]=[+m[1],+m[2],+m[3]],x=new Date(Date.UTC(y,mo-1,d));return y>=2000&&x.getUTCMonth()===mo-1&&x.getUTCDate()===d?x.toISOString().slice(0,10):""};
+const dateBad=root=>!!root.querySelector(".dbox .bad");
+function dateBox(d){
+ const N=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value"),box=document.createElement("span"),t=document.createElement("input"),b=document.createElement("button");
+ const mark=x=>{t.classList.toggle("bad",x);t.setAttribute("aria-invalid",x);t.title=x?"Ngày chưa đúng, hãy gõ dạng dd/mm/yyyy":d.title},show=()=>{t.value=N.get.call(d).split("-").reverse().join("/");mark(false)};
+ let own=false;const fire=k=>{own=true;d.dispatchEvent(new Event(k,{bubbles:true}));own=false};
+ box.className="dbox";t.type="text";t.inputMode="numeric";t.placeholder="dd/mm/yyyy";t.maxLength=10;t.autocomplete="off";t.setAttribute("aria-label",(d.getAttribute("aria-label")||"Ngày")+", dạng dd/mm/yyyy");
+ b.type="button";b.textContent="▾";b.setAttribute("aria-label","Mở lịch");b.hidden=!d.showPicker;b.onclick=e=>{e.preventDefault();try{d.showPicker()}catch(x){t.focus()}};
+ d.replaceWith(box);box.append(t,b,d);d.tabIndex=-1;d.setAttribute("aria-hidden","true");d.removeAttribute("style");
+ if(d.id){t.id=d.id+"T";const l=document.querySelector(`label[for="${d.id}"]`);if(l){l.htmlFor=t.id;t.removeAttribute("aria-label")}}
+ Object.defineProperty(d,"value",{configurable:true,get(){return N.get.call(d)},set(v){N.set.call(d,v);show()}});
+ ["input","change"].forEach(k=>d.addEventListener(k,()=>{if(!own)show()}));
+ t.addEventListener("input",e=>{e.stopPropagation();let v=t.value;
+  if(/^\d{8}$/.test(v))v=v.replace(/(..)(..)(....)/,"$1/$2/$3");else if(e.inputType==="insertText"&&/^\d\d(\/\d\d)?$/.test(v))v+="/";
+  if(v!==t.value)t.value=v;
+  const x=parseDmy(v);if(x||!v.trim())N.set.call(d,x);mark(!x&&!!v.trim());fire("input")});
+ t.addEventListener("change",e=>{e.stopPropagation();if(t.classList.contains("bad"))return;show();fire("change")});
+ show();return box}
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 
 /* ===== Chấm điểm ===== */
@@ -848,14 +871,14 @@ function drawHome(){
  Object.entries(P).forEach(([t,x])=>{if(T[t]){T[t].g+=x.g;T[t].m+=x.m}});
  $("mastery").innerHTML=TOPICS.map(t=>{const p=T[t].m?Math.round(T[t].g/T[t].m*100):null;
   return `<div class="tbar"><span>${t}</span><span>${p==null?"–":p+"%"}</span><div class="bar"><i style="width:${p||0}%;background:${p==null?"transparent":p<50?"var(--acc)":"var(--brand)"}"></i></div></div>`}).join("");
- $("hist").innerHTML=H.length?H.slice().reverse().slice(0,8).map(h=>`<li><span>${esc(h.title||"Đề thi thử")}<br><span class="small">${esc(h.date)} · ${esc(h.mins)} phút</span></span><b>${fmtNum(h.score)}/${h.max||10}</b></li>`).join(""):`<li><span class="small">Chưa có bài thi nào. Bấm nút “Thi đề mẫu” ở trên hoặc vào Thư viện đề để chọn đề.</span></li>`;
+ $("hist").innerHTML=H.length?H.slice().reverse().slice(0,8).map(h=>`<li><span>${esc(h.title||"Đề thi thử")}<br><span class="small">${esc(dd2(h.date))} · ${esc(h.mins)} phút</span></span><b>${fmtNum(h.score)}/${h.max||10}</b></li>`).join(""):`<li><span class="small">Chưa có bài thi nào. Bấm nút “Thi đề mẫu” ở trên hoặc vào Thư viện đề để chọn đề.</span></li>`;
  $("bResume").hidden=!(exam&&!exam.done);
  const d=load(K.date,"");$("examDate").value=d;drawCD();
 }
 function drawCD(){const v=$("examDate").value;if(!v){$("cdOut").textContent="";return}
  const [y,m,dd]=v.split("-").map(Number);const n=Math.round((new Date(y,m-1,dd)-today())/864e5);
  $("cdOut").innerHTML=n>0?`còn <strong>${n}</strong> ngày`:n===0?`<strong>Hôm nay thi, chúc em làm bài tốt!</strong>`:`đã qua ngày thi`}
-$("examDate").addEventListener("input",()=>{save(K.date,$("examDate").value);drawCD()});
+dateBox($("examDate"));$("examDate").addEventListener("input",()=>{save(K.date,$("examDate").value);drawCD()});
 
 /* ===== Thi thử ===== */
 let exam=load(K.exam,null),tick=null;
@@ -938,7 +961,7 @@ function grade(){
  return {score:max?r2(raw/max*10):0,max:10,raw:r2(raw),rawMax:r2(max),topics,parts,mins:Math.max(1,Math.round((exam.dur-exam.left)/60))}}
 function finish(){
  clearInterval(tick);exam.done=true;exam.hid=Date.now();const r=exam.result=grade();
- const H=load(K.hist,[]);H.push({hid:exam.hid,date:new Date().toLocaleDateString("vi-VN"),score:r.score,max:10,title:exam.title||"Đề thi thử Toán 12",key:exam.key||"",fmt:exam.fmt||"tn",mins:r.mins,topics:r.topics});save(K.hist,H.slice(-60));
+ const H=load(K.hist,[]);H.push({hid:exam.hid,date:dmy(Date.now()),score:r.score,max:10,title:exam.title||"Đề thi thử Toán 12",key:exam.key||"",fmt:exam.fmt||"tn",mins:r.mins,topics:r.topics});save(K.hist,H.slice(-60));
  const M=load(K.miss,{});exam.ids.forEach(id=>{const q=byId(id);if(/^(vip|mx):/.test(id)||q.type==="tuluan")return;if(!full(q,exam.ans[id],exam.rule))M[id]=1;else delete M[id]});save(K.miss,M);
  exam.i=0;save(K.exam,exam);showResult();
 }
@@ -1051,7 +1074,7 @@ async function exportXlsx(){
   const buf=XLSX.write(wb,{bookType:"xlsx",type:"array"});
   const d=new Date(),p=n=>String(n).padStart(2,"0");
   const url=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
-  const lnk=document.createElement("a");lnk.href=url;lnk.download=`on-thi-toan12-sao-luu-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.xlsx`;document.body.appendChild(lnk);lnk.click();lnk.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+  const lnk=document.createElement("a");lnk.href=url;lnk.download=`on-thi-toan12-sao-luu-${p(d.getDate())}-${p(d.getMonth()+1)}-${d.getFullYear()}.xlsx`;document.body.appendChild(lnk);lnk.click();lnk.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
   m.classList.add("ok");m.textContent=`Đã xuất ${rows.length-1} câu và ${vipExams.length} đề.`;
  }catch(e){m.classList.add("bad");m.textContent=e&&e.code==="declined"?"Thầy đã hủy tải file.":"Chưa xuất được: "+((e&&e.message)||"lỗi không rõ")}
 }
@@ -1606,9 +1629,9 @@ function drawMockPanel(L){
  let h=`<div class="filters" style="grid-column:1/-1;margin-top:0">${(libS==="tn"?[]:FKEYS.filter(k=>k!=="tn")).map(k=>`<button class="chip" data-mkf="${k}" aria-pressed="${k===f}">${FMT[k]}</button>`).join("")}</div><div class="vcard vip ${ok?"":"lock"}" style="grid-column:1/-1"><div class="meta"><span class="badge vip">★ VIP</span><span class="tag">${mockTotal(cfg)} câu</span><span class="tag">${cfg.minutes} phút</span><span class="tag">Đề mới mỗi lần thi</span></div>
  <h3>Thi thử ${FMT[f]} theo ma trận đề</h3>
  <p class="small">Mỗi lần thi, app rút câu hỏi từ ngân hàng đề theo đúng ma trận thầy cô đặt, nên ngân hàng càng nhiều câu thì các đề càng khác nhau. Câu hỏi và phương án được trộn. Thi như thật: đồng hồ chạy liên tục kể cả khi em đóng trang, hết giờ bài tự nộp; nộp xong mới xem được đáp án và lời giải.</p>
- ${best?`<p class="res">Điểm cao nhất <b>${esc(fmtNum(best.score))}/${esc(best.max||10)}</b> · ${H.length} lần thi · lần gần nhất ${esc(H[H.length-1].date)}</p>`:""}
+ ${best?`<p class="res">Điểm cao nhất <b>${esc(fmtNum(best.score))}/${esc(best.max||10)}</b> · ${H.length} lần thi · lần gần nhất ${esc(dd2(H[H.length-1].date))}</p>`:""}
  <div><button class="btn ${ok?"acc":"alt"}" id="mockGo" ${ok?"":"disabled"}>${!ok?"Cần VIP "+SC[scOf(f)]:st.s==="doing"?"Làm tiếp bài thi thử":"Tạo đề và bắt đầu thi"}</button>${!ok&&!acc.admin&&planKeys().length?` <button class="btn acc" data-go="pay">★ Xem gói VIP</button>`:""}</div></div>`;
- if(H.length)h+=`<div class="vcard" style="grid-column:1/-1"><h3>Lịch sử thi thử ${FMT[f]} của em</h3><ul class="hist">${H.slice().reverse().slice(0,10).map(x=>`<li><span>${esc(x.date)} · ${esc(x.mins)} phút</span><b>${esc(fmtNum(x.score))}/${esc(x.max||10)}</b></li>`).join("")}</ul></div>`;
+ if(H.length)h+=`<div class="vcard" style="grid-column:1/-1"><h3>Lịch sử thi thử ${FMT[f]} của em</h3><ul class="hist">${H.slice().reverse().slice(0,10).map(x=>`<li><span>${esc(dd2(x.date))} · ${esc(x.mins)} phút</span><b>${esc(fmtNum(x.score))}/${esc(x.max||10)}</b></li>`).join("")}</ul></div>`;
  h+=`<div class="vcard" style="grid-column:1/-1"><h3>Ma trận đề ${FMT[f]}</h3><p class="small">${mtNote(f)}</p>${matrixHTML(f)}</div>`;
  L.innerHTML=h;
  const b=$("mockGo");if(b&&ok)b.onclick=()=>{if(exam&&!exam.done&&exam.key===mockKey(f))openExam();else startMock(f)};
@@ -1626,11 +1649,11 @@ function drawHk(){if(!hkExDirty){const x=siteCfg.hkExam||HKEX0;$("hkExName").val
 const hkTouch=()=>{hkDirty=true;$("hkMsg").textContent="Chưa lưu";hkCheck()};
 $("hkCard").addEventListener("input",e=>{if(e.target.id.startsWith("hkEx")){hkExDirty=true;$("hkExMsg").textContent="Chưa lưu"}else hkTouch()});
 /* Lịch thi học kỳ: meta/settings.hkExam {name,date}; chưa lưu thì dùng HKEX0 */
-const HKEX0={name:"Thi học kỳ 1 môn Toán, Sở GDĐT Cần Thơ",date:"2026-12-28"};let hkExDirty=false;
+const HKEX0={name:"Thi học kỳ 1 môn Toán, Sở GDĐT Cần Thơ",date:"2026-12-28"};let hkExDirty=false;dateBox($("hkExDate"));
 function hkNote(){const x=siteCfg.hkExam||HKEX0,n=x.date?Math.round((Date.parse(x.date)-Date.parse(isoDay(Date.now())))/DAY):-1,on=!!x.name&&n>=0;
  const t=on?`${x.name}: ${dmy(endDay(x.date))}, ${n?`còn ${n} ngày`:"hôm nay thi, chúc em làm bài tốt!"}`:"";
  [["homeNote",on],["libNote",on&&libS==="hk"]].forEach(([id,v])=>{$(id).hidden=!v;$(id).textContent=t})}
-$("hkExSave").onclick=async()=>{const x={name:$("hkExName").value.trim(),date:$("hkExDate").value},M=$("hkExMsg");M.textContent="Đang lưu…";try{await acc.db.doc("meta/settings").set({hkExam:x},{mergeFields:["hkExam"]});hkExDirty=false;M.textContent=x.name&&x.date?"Đã lưu.":"Đã lưu. Thiếu tên hoặc ngày thì app không hiện lịch thi."}catch(e){M.textContent="Lưu không được: "+(e.message||e)}};
+$("hkExSave").onclick=async()=>{const x={name:$("hkExName").value.trim(),date:$("hkExDate").value},M=$("hkExMsg");if(dateBad($("hkCard"))){M.textContent="Ngày thi chưa đúng dạng dd/mm/yyyy.";return}M.textContent="Đang lưu…";try{await acc.db.doc("meta/settings").set({hkExam:x},{mergeFields:["hkExam"]});hkExDirty=false;M.textContent=x.name&&x.date?"Đã lưu.":"Đã lưu. Thiếu tên hoặc ngày thì app không hiện lịch thi."}catch(e){M.textContent="Lưu không được: "+(e.message||e)}};
 $("hkA").onclick=()=>{hkFill(RULE_TN);hkTouch()};$("hkB").onclick=()=>{hkFill(RULE_7991);hkTouch()};
 $("hkSave").onclick=async()=>{const R=hkRead();$("hkMsg").textContent="Đang lưu…";try{await acc.db.doc("meta/settings").set({hk:R},{mergeFields:["hk"]});hkDirty=false;$("hkMsg").textContent="Đã lưu. Đề mẫu và đề thi thử học kỳ dùng cấu trúc này từ bây giờ."}catch(e){$("hkMsg").textContent="Lưu không được: "+(e.message||e)}};
 function drawMockAdmin(){
@@ -1799,7 +1822,7 @@ const PLAN0={p1:{name:"VIP Học kỳ",sc:"hk",price:29000,sale:19000,saleEnd:"2
 let payPlans={},payNote="",payBank=null,payOrder=null,payWait=[],payHist=null,payHistN=20,payPick=null,pyDirty=false,payErr="",proInfo={};
 const DAY=864e5,vnd=n=>(+n||0).toLocaleString("vi-VN")+"đ";
 const ms=t=>!t?0:typeof t==="number"?t:t.toMillis?t.toMillis():0;
-const dmy=t=>new Date(t).toLocaleDateString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"});
+const dmy=t=>isoDay(t).split("-").reverse().join("/");
 const dmyh=t=>new Date(t).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit",year:"numeric"});
 const isoDay=t=>new Date(t).toLocaleDateString("en-CA",{timeZone:"Asia/Ho_Chi_Minh"});
 const endDay=d=>/^\d{4}-\d\d-\d\d$/.test(d||"")?Date.parse(d+"T23:59:59+07:00"):0;
@@ -1926,12 +1949,14 @@ $("pyBank").innerHTML=`<option value="">Chọn ngân hàng</option>`+BANKS.map((
 function fillPay(){if(pyDirty)return;
  $("payTab").innerHTML=`<tr><th>Tên gói</th><th>Mở loại đề</th><th>Giá (đồng)</th><th>Giá giảm</th><th>Giảm đến hết ngày</th><th>Số ngày</th><th>Hoặc đến hết ngày</th></tr>`+["p1","p2","p3","p4"].map(k=>{const p=payPlans[k]||(Object.keys(payPlans).length?null:PLAN0[k])||{name:"",price:0,days:0,date:""};
   return `<tr data-pk="${k}"><td><input data-pf="name" aria-label="Tên gói" value="${esc(p.name)}" style="width:100%;min-width:220px"></td><td><select data-pf="sc" aria-label="Mở loại đề" style="min-height:44px">${Object.entries(PSN).map(([v,l])=>`<option value="${v}" ${v===planSc(p)?"selected":""}>${l}</option>`).join("")}</select></td><td><input data-pf="price" aria-label="Giá" inputmode="numeric" value="${p.price?p.price.toLocaleString("vi-VN"):""}" style="width:110px"></td><td><input data-pf="sale" aria-label="Giá giảm" inputmode="numeric" placeholder="Không" value="${p.sale?p.sale.toLocaleString("vi-VN"):""}" style="width:100px"></td><td><input data-pf="saleEnd" aria-label="Giảm đến hết ngày" type="date" value="${esc(p.saleEnd||"")}"></td><td><input data-pf="days" aria-label="Số ngày" type="number" min="1" max="1000" value="${p.days||""}" style="width:80px"></td><td><input data-pf="date" aria-label="Đến hết ngày" type="date" value="${esc(p.date||"")}"></td></tr>`}).join("");
+ $("payTab").querySelectorAll("[type=date]").forEach(dateBox);
  const b=payBank||{};$("pyBank").value=b.bin||"";$("pyAcc").value=b.acc||"";$("pyName").value=b.name||"";$("pyNote").value=payNote}
 $("payAdm").addEventListener("input",e=>{if(e.target.dataset.why===undefined){pyDirty=true;$("pyMsg").textContent="Chưa lưu"}});
 const noAccent=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D");
 $("pySave").onclick=async()=>{
  const plans={},M=$("pyMsg"),bad=t=>{M.textContent=t};
  for(const tr of $("payTab").querySelectorAll("[data-pk]")){const v=f=>tr.querySelector(`[data-pf="${f}"]`).value.trim(),name=v("name"),raw=v("price"),price=+raw.replace(/[.,\sđ]/g,""),days=Math.floor(+v("days")||0),date=v("date"),sale=+v("sale").replace(/[.,\sđ]/g,"")||0,saleEnd=v("saleEnd");
+  if(dateBad(tr))return bad(`Gói “${name||"chưa đặt tên"}” có ngày chưa đúng dạng dd/mm/yyyy.`);
   if(!name&&!raw)continue;if(!name)return bad("Có gói chưa đặt tên.");
   if(!Number.isInteger(price)||price<0)return bad(`Giá của gói “${name}” phải là số, ví dụ 99.000.`);
   if(price){if(price<1000)return bad(`Giá của gói “${name}” đang là ${vnd(price)}. Thầy ghi đủ số, ví dụ 99.000.`);if(days>0&&date)return bad(`Gói “${name}”: chỉ điền số ngày hoặc ngày kết thúc, không điền cả hai.`);if(!(days>0)&&!date)return bad(`Gói “${name}” chưa có thời hạn.`);if(date&&endDay(date)<Date.now())return bad(`Gói “${name}” có ngày kết thúc đã qua.`)}
@@ -1947,7 +1972,7 @@ $("pySave").onclick=async()=>{
 /* Hạn VIP trong danh sách tài khoản */
 const saveSc=(id,o)=>acc.db.doc("pro/"+id).set({pro:true,at:Date.now(),sc:Object.fromEntries(Object.entries(o).map(([k,t])=>[k,t?firebase.firestore.Timestamp.fromMillis(t):null]))});
 function untilBox(id,k){const o=proSc(proInfo[id]),l=document.createElement("label");l.className="small";l.style.cssText="display:flex;gap:6px;align-items:center";l.textContent=`${SC[k]} đến hết `;
- const i=document.createElement("input");i.type="date";i.dataset.end=k;i.value=o[k]?isoDay(o[k]):"";i.title="Để trống là không thời hạn";l.appendChild(i);const m=document.createElement("span");m.textContent=i.value?"":"(không thời hạn)";l.appendChild(m);
+ const i=document.createElement("input");i.type="date";i.dataset.end=k;i.value=o[k]?isoDay(o[k]):"";i.title="Để trống là không thời hạn";i.setAttribute("aria-label",SC[k]+" đến hết ngày");l.appendChild(i);dateBox(i);const m=document.createElement("span");m.textContent=i.value?"":"(không thời hạn)";l.appendChild(m);
  i.onchange=async()=>{const t=endDay(i.value);if(i.value&&t<Date.now()){m.textContent="ngày đã qua";return}try{await saveSc(id,Object.assign(proSc(proInfo[id]),{[k]:t}));m.textContent=t?"đã lưu":"(không thời hạn)"}catch(e){m.textContent="Lỗi, thử lại"}};
  return l}
 /* ===== Nhập gói nhiều đề (.json): {format:"toan12-goi-de",exams:[{id,title,fmt:"tn"|"hk1"|"hk2",tier,desc,minutes,groups,questions}]} ===== */
@@ -2014,7 +2039,7 @@ function card(v,tier){
  const badge=tier==="free"?`<span class="badge free">ĐỀ MẪU</span>`:`<span class="badge vip">★ VIP</span>`;
  const stl={todo:`<span class="st todo">Chưa thi</span>`,doing:`<span class="st doing">Đang làm dở</span>`,done:`<span class="st done">✓ Đã thi</span>`}[st.s];
  let res="";if(st.s==="done"||st.H.length){const best=st.H.reduce((m,h)=>h.score>m.score?h:m,st.H[0]);const last=st.H[st.H.length-1];
-  res=`<p class="res">Điểm cao nhất <b>${esc(fmtNum(best.score))}/${esc(best.max||10)}</b> · ${st.H.length} lần làm · lần gần nhất ${esc(last.date)}</p>`}
+  res=`<p class="res">Điểm cao nhất <b>${esc(fmtNum(best.score))}/${esc(best.max||10)}</b> · ${st.H.length} lần làm · lần gần nhất ${esc(dd2(last.date))}</p>`}
  const label=!ok?"Cần tài khoản VIP":st.s==="doing"?"Làm tiếp":st.s==="done"?"Thi lại":"Vào thi";
  const data=v.std?`data-std="${v.std}"`:`data-vip="${esc(v.id)}"`;
  const cls=!ok?"alt":st.s==="doing"?"acc":st.s==="done"?"alt":(tier==="free"?"":"acc");
