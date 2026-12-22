@@ -201,14 +201,18 @@ table.ltx{border-collapse:collapse;margin:8px 0}table.ltx td{border:1px solid va
 .keys span:nth-child(2){margin-right:14px}
 .sechead{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .sechead .small{margin-left:auto}
-.cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px;max-width:1100px}@media(max-width:860px){.cats{grid-template-columns:minmax(0,1fr)}}
-.cat{display:grid;gap:6px;text-align:left;border-radius:18px;padding:16px 18px;border:3px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;min-height:96px}
-.cat b{font-size:20px;font-weight:800}
-.cat small{font-size:14px;opacity:.9}
+.cats{display:grid;gap:12px;margin-top:20px}
+.catrow{display:grid;grid-template-columns:minmax(150px,.8fr) repeat(3,minmax(0,1fr));gap:12px;align-items:stretch;padding:12px;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}
+.catrow.on{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.45)}
+.catlb{display:grid;align-content:center;gap:4px;padding:0 8px}.catlb b{font-size:22px;font-weight:800;line-height:1.15}.catlb small{font-size:14px;opacity:.85}
+.cat{display:grid;gap:4px;align-content:center;text-align:left;border-radius:14px;padding:12px 16px;border:2px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;min-height:76px}
+.cat:hover{background:rgba(255,255,255,.18)}
+.cat b{font-size:18px;font-weight:800;line-height:1.2}
+.cat small{font-size:14px;opacity:.9;line-height:1.3}
 .cat[aria-pressed=true]{background:#fff;color:#16259a;border-color:#fff}
 .cat.vipc[aria-pressed=true]{background:linear-gradient(135deg,#ffe27a,#f5b400);color:#3a2600;border-color:#ffd84d}
-@media(max-width:520px){.cats{grid-template-columns:minmax(0,1fr)}}
-.legend2{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+.cat .sm{display:none}.libseg{margin-left:auto}.libseg[hidden]{display:none}
+@media(max-width:760px){.catrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px}.catlb{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:2px 4px}.catlb b{font-size:19px}.cat{padding:10px;min-height:84px;align-content:start}.cat .lg{display:none}.cat .sm{display:inline}.cat b{font-size:15px}.cat small{font-size:13px}.libseg{margin-left:0}}
 .st{display:inline-flex;align-items:center;font-weight:700;font-size:13px;border-radius:999px;padding:3px 10px;white-space:nowrap}
 .st.todo{background:light-dark(#eceef6,#262b45);color:var(--mute);border:1px dashed var(--mute)}
 .st.doing{background:light-dark(#fff1dc,#3a2a10);color:var(--warn);border:1px solid var(--warn)}
@@ -406,14 +410,11 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
  <header class="vhero"><div class="wrap">
   <h1 id="libH1"></h1>
   <p id="libNote" class="hkday" hidden></p>
-  <p style="margin-top:12px;font-size:18px;opacity:.92;max-width:42em">Luyện đề mẫu, luyện đề VIP, hoặc thi thử trực tuyến với đề mới rút theo ma trận mỗi lần thi. Mỗi đề đều ghi rõ em đã thi hay chưa, kèm điểm cao nhất và số lần đã làm.</p>
   <div class="cats" id="cats"></div>
   <p style="margin-top:16px" id="vipStatus"></p>
  </div></header>
  <section class="band" id="libBand"><div class="wrap">
-  <div class="sechead"><span id="libBadge"></span><h2 id="libTitle"></h2></div>
-  <div class="filters" id="libFilter"></div>
-  <div class="legend2"><span class="st todo">Chưa thi</span><span class="st doing">Đang làm dở</span><span class="st done">✓ Đã thi</span></div>
+  <div class="sechead"><span id="libBadge"></span><h2 id="libTitle"></h2><div class="seg libseg" id="libFilter" role="group" aria-label="Lọc đề đã thi hay chưa"></div></div>
   <div id="vipLock" class="lockbox" hidden></div>
   <div class="vgrid" id="libList"></div>
  </div></section>
@@ -846,7 +847,7 @@ const views=["home","exam","result","practice","matrix","bank","vip","pay","admi
 /* Trang đề dùng chung khung v-vip: "hk" = đề học kỳ, "tn" = đề tốt nghiệp */
 function go(v){
  if(exam&&exam.past&&v!=="exam"&&v!=="result")liveExam();
- if(v==="hk"||v==="tn"){if(libS!==v){libS=v;libK="all";libF="all"}if(scOf(mockF)!==v)mockF=v==="tn"?"tn":"hk1";v="vip"}
+ if(v==="hk"||v==="tn"){if(libS!==v)setLib(v==="tn"?"tn":"hk1");v="vip"}
  if(v==="admin"&&!acc.admin)v="home";if(v==="bank"&&!acc.admin)v="matrix";
  views.forEach(x=>$("v-"+x).classList.toggle("on",x===v));
  document.querySelectorAll("nav.top button").forEach(b=>b.setAttribute("aria-current",b.dataset.go===(v==="vip"?libS:v)));
@@ -1039,8 +1040,8 @@ $("bSubmit").onclick=()=>{
  const left=exam.ids.filter(id=>!answered(byId(id),exam.ans[id])).length;
  ask("Nộp bài?",left?`Em còn ${left} câu chưa trả lời. Sau khi nộp sẽ không sửa được bài.`:"Em đã trả lời tất cả các câu. Sau khi nộp sẽ không sửa được bài.","Nộp bài",finish);
 };
-$("bStart").onclick=()=>{libCat="mau";libF="all";go(scOf(homeF));libK=homeF==="tn"?"all":homeF;drawVip()};
-$("bMock").onclick=()=>{libCat="mock";mockF=homeF;libF="all";go(scOf(homeF))};
+$("bStart").onclick=()=>{setLib(homeF,"");go("vip")};
+$("bMock").onclick=()=>{setLib(homeF,"mock");go("vip")};
 $("bResume").onclick=()=>{if(exam&&!exam.done)openExam()};
 
 /* Câu tự luận đã nộp nhưng em chưa tự chấm */
@@ -1616,7 +1617,6 @@ $("ctSave").addEventListener("click",async()=>{
 });
 /* ===== Thi thử trực tuyến ===== */
 const MOCK_KEY="thi-thu";
-let mockF="tn";
 const mockKey=f=>MOCK_KEY+"-"+f;
 /* Ma trận mặc định của mỗi kỳ thi, tính từ fixedIds */
 /* Ma trận cuối kì 1 Toán 12 năm học 2026 - 2027 của Sở GDĐT Cần Thơ: số câu theo dạng và chủ đề */
@@ -1712,9 +1712,9 @@ function startMock(f){
 }
 function mockTotal(c){return PARTS.reduce((a,[t])=>a+(+c.ty[t]||0),0)}
 function drawMockPanel(L){
- const f=mockF,cfg=mockCfg(f),ok=acc.uid&&hasPro(f),st=status(mockKey(f)),H=st.H;
+ const f=libE,cfg=mockCfg(f),ok=acc.uid&&hasPro(f),st=status(mockKey(f)),H=st.H;
  const best=H.length?H.reduce((m,h)=>h.score>m.score?h:m,H[0]):null;
- let h=`<div class="filters" style="grid-column:1/-1;margin-top:0">${(libS==="tn"?[]:FKEYS.filter(k=>k!=="tn")).map(k=>`<button class="chip" data-mkf="${k}" aria-pressed="${k===f}">${FMT[k]}</button>`).join("")}</div><div class="vcard vip ${ok?"":"lock"}" style="grid-column:1/-1"><div class="meta"><span class="badge vip">★ VIP</span><span class="tag">${mockTotal(cfg)} câu</span><span class="tag">${cfg.minutes} phút</span><span class="tag">Đề mới mỗi lần thi</span></div>
+ let h=`<div class="vcard vip ${ok?"":"lock"}" style="grid-column:1/-1"><div class="meta"><span class="badge vip">★ VIP</span><span class="tag">${mockTotal(cfg)} câu</span><span class="tag">${cfg.minutes} phút</span><span class="tag">Đề mới mỗi lần thi</span></div>
  <h3>Thi thử ${FMT[f]} theo ma trận đề</h3>
  <p class="small">Mỗi lần thi, app rút câu hỏi từ ngân hàng đề theo đúng ma trận thầy cô đặt, nên ngân hàng càng nhiều câu thì các đề càng khác nhau. Câu hỏi và phương án được trộn. Thi như thật: đồng hồ chạy liên tục kể cả khi em đóng trang, hết giờ bài tự nộp; nộp xong mới xem được đáp án và lời giải.</p>
  ${best?`<p class="res">Điểm cao nhất <b>${esc(fmtNum(best.score))}/${esc(best.max||10)}</b> · ${H.length} lần thi · lần gần nhất ${esc(dd2(H[H.length-1].date))}</p>`:""}
@@ -1723,7 +1723,6 @@ function drawMockPanel(L){
  h+=`<div class="vcard" style="grid-column:1/-1"><h3>Ma trận đề ${FMT[f]}</h3><p class="small">${mtNote(f)}</p>${matrixHTML(f)}</div>`;
  L.innerHTML=h;
  const b=$("mockGo");if(b&&ok)b.onclick=()=>{if(exam&&!exam.done&&exam.key===mockKey(f))openExam();else startMock(f)};
- L.querySelectorAll("[data-mkf]").forEach(x=>x.onclick=()=>{mockF=x.dataset.mkf;drawVip()});
 }
 /* Quản trị: ma trận */
 let mxDirty=false,mxF="tn";
@@ -1768,10 +1767,6 @@ $("mx01").addEventListener("click",()=>{document.querySelectorAll("[data-tp]").f
 $("mxSave").addEventListener("click",async()=>{const m=mxRead(),f=mxF,c={tp:m.tp,bank:m.bank,exams:m.exams,mixQ:m.mixQ,mixO:m.mixO};$("mxSave").disabled=true;$("mxMsg").textContent="Đang lưu…";
  try{await acc.db.doc("meta/settings").set({mocks:{[f]:c}},{mergeFields:["mocks."+f]});mxDirty=false;$("mxMsg").textContent=`Đã lưu ma trận đề ${FMT[f]}.`}catch(e){$("mxMsg").textContent="Lưu không được: "+(e.message||e)}
  $("mxSave").disabled=false});
-function drawVip(){drawVip0();const m=libCat==="mock",H=load(K.hist,[]).filter(h=>FKEYS.some(f=>scOf(f)===libS&&h.key===mockKey(f)));
- $("cats").insertAdjacentHTML("beforeend",`<button class="cat vipc" data-cat="mock" aria-pressed="${m}"><b>★ Thi thử trực tuyến</b><small>${hasPro(libS==="tn"?"tn":"hk1")?(H.length?`Đề mới theo ma trận · em đã thi ${H.length} lần`:"Đề mới theo ma trận mỗi lần thi"):"dành cho tài khoản VIP "+SC[libS]}</small></button>`);
- $("libFilter").style.display=m?"none":"";document.querySelector(".legend2").style.display=m?"none":"";
- if(m){$("libTitle").textContent="Thi thử trực tuyến";drawMockPanel($("libList"))}}
 /* ===== Ngân hàng câu hỏi chung: trang Ma trận đề cho mọi người, trang Ngân hàng chỉ cho Quản trị ===== */
 let bSrc="all",bTopic="all",bQ="",bShow=40,bOpenQ=new Set(),vipFull=false;
 function bankCount(items){const n={};items.forEach(x=>{if(x.dup)return;const k=x.q.type+"|"+x.q.topic;n[k]=(n[k]||0)+1});return n}
@@ -2121,8 +2116,11 @@ $("vipAdminList").addEventListener("change",e=>{const i=e.target.closest("[data-
 function ordBox(v,i,n){return `<span class="ordbox"><button class="btn alt" data-mv="${esc(v.id)}" data-g="${exGroup(v)}" data-d="-1" ${i?"":"disabled"} aria-label="Đưa lên">▲</button><input data-ord="${esc(v.id)}" data-og="${exGroup(v)}" type="number" min="1" max="${n}" value="${i+1}" aria-label="Vị trí của ${esc(v.title||v.id)}"><button class="btn alt" data-mv="${esc(v.id)}" data-g="${exGroup(v)}" data-d="1" ${i<n-1?"":"disabled"} aria-label="Đưa xuống">▼</button></span>`}
 /* ===== Đề VIP ===== */
 const isVip=v=>v.tier!=="free";
-let libCat="mau",libF="all",libK="all",libS="hk";
-const libItems=cat=>libAll(cat).filter(v=>scOf(fmtOf(v))===libS);
+/* Trang đề: libE = kỳ thi đang xem, libS = nhóm quyền của nó; libCat = "mau" | "vip" | "mock", "" là tự chọn mục đang có đề; libF lọc theo đã thi hay chưa */
+let libE="hk1",libS="hk",libCat="",libF="all";
+function setLib(f,cat){libE=f;libS=scOf(f);libF="all";if(cat!==undefined)libCat=cat}
+const libItems=(cat,f)=>libAll(cat).filter(v=>fmtOf(v)===(f||libE));
+const LIBTP={hk1:"Hàm số · Vectơ · Thống kê",hk2:"Tích phân · Oxyz · Xác suất",tn:"Toàn bộ chương trình"};
 function libAll(cat){
  if(cat==="mau")return sortExams(vipExams.filter(v=>!isVip(v)&&!v.hidden)).map(v=>Object.assign({key:"lib:"+v.id,n:(v.questions||[]).length},v));
  return sortExams(vipExams.filter(v=>isVip(v)&&!v.hidden)).map(v=>Object.assign({key:"lib:"+v.id,n:(v.questions||[]).length},v));
@@ -2141,37 +2139,41 @@ function card(v,tier){
  const label=!ok?"Cần tài khoản VIP":st.s==="doing"?"Làm tiếp":st.s==="done"?"Thi lại":"Vào thi";
  const data=`data-vip="${esc(v.id)}"`;
  const cls=!ok?"alt":st.s==="doing"?"acc":st.s==="done"?"alt":(tier==="free"?"":"acc");
- return `<div class="vcard ${tier} ${ok?"":"lock"} ${st.s==="done"?"isdone":""}"><div class="meta">${badge}${stl}<span class="tag"><b>${FMT[fmtOf(v)]}</b></span><span class="tag">${esc(v.n)} câu</span><span class="tag">${esc(+v.minutes||90)} phút</span></div><h3>${esc(v.title||"Đề thi")}</h3><p class="small">${esc(v.desc||"")}</p>${res}<button class="btn ${cls}" ${data} data-st="${st.s}" ${ok?"":"disabled"}>${label}</button></div>`;
+ return `<div class="vcard ${tier} ${ok?"":"lock"} ${st.s==="done"?"isdone":""}"><div class="meta">${badge}${stl}<span class="tag">${esc(v.n)} câu</span><span class="tag">${esc(+v.minutes||90)} phút</span></div><h3>${esc(v.title||"Đề thi")}</h3><p class="small">${esc(v.desc||"")}</p>${res}<button class="btn ${cls}" ${data} data-st="${st.s}" ${ok?"":"disabled"}>${label}</button></div>`;
 }
-/* Trang chưa có đề mẫu nào thì không hiện ô "Luyện đề mẫu" */
-const libShown=()=>libCat==="mau"&&!libItems("mau").length?"vip":libCat;
-function drawVip0(){
+const libShown=()=>libCat||(libItems("mau").length?"mau":"vip");
+function drawVip(){
  const st=$("vipStatus"),lk=$("vipLock"),SF=libS==="tn"?"tn":"hk1",mine=hasPro(SF),nm=SC[libS].toLowerCase();
  $("libH1").textContent=libS==="tn"?"Đề thi tốt nghiệp THPT môn Toán":"Đề thi học kỳ môn Toán 12";hkNote();
  if(!acc.ready)st.textContent="Đang kiểm tra tài khoản…";
  else if(!acc.uid)st.textContent="Em đang dùng app ở chế độ khách: làm được đề thi mẫu, đề VIP cần đăng nhập.";
  else st.innerHTML=`<span class="role ${role()}">${role()==="vip"?scName(Object.keys(acc.sc)):ROLE[role()]}</span> `+(acc.admin?"Tài khoản quản trị: xem và làm được mọi đề.":acc.pro?`Em đang dùng ${scEnds(acc.sc)}.`:"Tài khoản thông thường: làm được mọi đề thi mẫu.");
- const cnt=c=>{const L=libItems(c);return [L.length,L.filter(v=>status(v.key).s==="done").length]};
- const [m1,m2]=cnt("mau"),[v1,v2]=cnt("vip"),CAT=libShown();
- $("cats").innerHTML=(m1?`<button class="cat" data-cat="mau" aria-pressed="${CAT==="mau"}"><b>Luyện đề mẫu</b><small>${m1} đề · em đã thi ${m2}, còn ${m1-m2} đề chưa thi</small></button>`:"")+
-  `<button class="cat vipc" data-cat="vip" aria-pressed="${CAT==="vip"}"><b>★ Luyện đề VIP</b><small>${mine?`${v1} đề · em đã thi ${v2}, còn ${v1-v2} đề chưa thi`:"dành cho tài khoản VIP "+SC[libS]}</small></button>`;
- const tier=CAT==="mau"?"free":"vip";
+ const CAT=libShown(),H=load(K.hist,[]),need="Cần VIP "+SC[libS],cnt=(c,f)=>{const L=libItems(c,f);return L.length?`${L.length} đề · đã thi ${L.filter(v=>status(v.key).s==="done").length}`:"Chưa có đề"};
+ const tile=(f,c,st,t,tn,x)=>`<button class="cat${c==="mau"?"":" vipc"}" data-cat="${c}" data-e="${f}" aria-pressed="${f===libE&&c===CAT}"><b>${st}<span class="lg">${t}</span><span class="sm">${tn}</span></b><small>${x}</small></button>`;
+ $("cats").innerHTML=(libS==="tn"?["tn"]:["hk1","hk2"]).map(f=>{const n=H.filter(h=>h.key===mockKey(f)).length;
+  return `<div class="catrow${f===libE?" on":""}" role="group" aria-label="${FMT[f]}"><div class="catlb"><b>${FMT[f]}</b><small>${LIBTP[f]}</small></div>`+tile(f,"mau","","Luyện đề mẫu","Đề mẫu",cnt("mau",f))+tile(f,"vip","★ ","Luyện đề VIP","Đề VIP",mine?cnt("vip",f):need)+tile(f,"mock","★ ","Thi thử trực tuyến","Thi thử",mine?(n?`Đề mới · đã thi ${n} lần`:"Đề mới mỗi lần thi"):need)+`</div>`}).join("");
+ const tier=CAT==="mau"?"free":"vip",mock=CAT==="mock";
  $("libBand").className="band "+(tier==="vip"?"libvip":"freeband");
  $("libBadge").innerHTML=tier==="free"?`<span class="badge free">ĐỀ MẪU</span>`:`<span class="badge vip">★ VIP</span>`;
- $("libTitle").textContent=tier==="free"?`Đề mẫu ${nm}`:`Đề VIP ${nm}`;
- $("libFilter").innerHTML=[["all","Tất cả"],["todo","Chưa thi"],["done","Đã thi"]].map(([k,l])=>`<button class="chip" data-lf="${k}" aria-pressed="${libF===k}">${l}</button>`).join("")+(libS==="tn"?[]:[["all","Cả hai học kỳ"],...Object.entries(FMT).filter(([k])=>k!=="tn")]).map(([k,l])=>`<button class="chip" data-lk="${k}" aria-pressed="${libK===k}">${l}</button>`).join("");
- lk.hidden=tier==="free"||!acc.ready||mine;
+ $("libTitle").textContent=(mock?"Thi thử trực tuyến ":tier==="free"?"Đề mẫu ":"Đề VIP ")+FMT[libE];
+ const all=mock?[]:libItems(CAT),isDone=v=>status(v.key).s==="done",nd=all.filter(isDone).length;
+ $("libFilter").hidden=!all.length;
+ $("libFilter").innerHTML=[["all","Tất cả",all.length],["todo","Chưa thi",all.length-nd],["done","Đã thi",nd]].map(([k,l,n])=>`<button data-lf="${k}" aria-pressed="${libF===k}">${l} (${n})</button>`).join("");
+ lk.hidden=tier==="free"||mock||!acc.ready||mine;
  lk.innerHTML=!acc.uid?`<h3>Cần đăng nhập để vào đề VIP</h3><p style="margin-top:8px">Em hãy bấm nút <b>Đăng nhập bằng Google</b> ở góc trên. Nếu đang mở link trong Zalo hoặc Facebook, em chọn “Mở bằng trình duyệt” (Chrome, Safari) rồi đăng nhập.</p>`
   :hasPro()?`<h3>Em chưa mở đề ${nm}</h3><p style="margin-top:8px">Gói hiện tại của em chỉ gồm đề ${SC[libS==="tn"?"hk":"tn"].toLowerCase()}. ${planKeys().length?`Mua thêm gói khác thì hạn của gói đang dùng vẫn giữ nguyên.</p><button class="btn acc" data-go="pay" style="margin-top:12px">★ Xem gói VIP</button>`:"Em hãy báo thầy cô nếu muốn mở thêm.</p>"}`
   :`<h3>Đề VIP dành cho tài khoản VIP</h3><p style="margin-top:8px">Tài khoản của em đang là loại Thông thường. ${planKeys().length?`Em chọn gói và chuyển khoản bằng mã QR; khi thầy duyệt, mục này tự mở khóa.</p><button class="btn acc" data-go="pay" style="margin-top:12px">★ Nâng cấp VIP</button>`:"Em hãy báo thầy cô để được nâng cấp lên VIP; khi thầy cô nâng cấp, mục này tự mở khóa, không cần tải lại.</p>"}`;
  const L=$("libList");
+ if(mock){drawMockPanel(L);return}
  if(tier==="vip"&&vipErr){L.innerHTML=`<p>${esc(vipErr)}</p>`;return}
  if(tier==="vip"&&!acc.db){L.innerHTML=acc.ready?`<p class="small">App chưa kết nối được máy chủ nên chưa hiện danh sách đề VIP.</p>`:"";return}
- const items=libItems(CAT).filter(v=>libK==="all"||fmtOf(v)===libK).filter(v=>{const s=status(v.key).s;return libF==="all"||(libF==="done"?s==="done":s!=="done")});
- L.innerHTML=items.length?items.map(v=>card(v,tier)).join(""):`<p class="small">${libK!=="all"?"Không có đề phù hợp với lựa chọn này.":libF==="all"?(tier==="vip"?"Chưa có đề VIP nào.":"Chưa có đề nào."):libF==="done"?"Em chưa thi đề nào trong mục này.":"Em đã thi hết các đề trong mục này. Giỏi lắm!"}</p>`;
+ const items=all.filter(v=>libF==="all"||(libF==="done")===isDone(v));
+ L.innerHTML=items.length?items.map(v=>card(v,tier)).join(""):`<p class="small">${!all.length?(tier==="vip"?(mine?`Chưa có đề VIP ${FMT[libE]}. Em quay lại sau nhé.`:""):`Chưa có đề mẫu ${FMT[libE]}. Em quay lại sau nhé.`):libF==="done"?"Em chưa thi đề nào trong mục này.":"Em đã thi hết các đề trong mục này. Giỏi lắm!"}</p>`;
 }
-$("cats").onclick=e=>{const b=e.target.closest("[data-cat]");if(b){libCat=b.dataset.cat;libF="all";drawVip()}};
-$("libFilter").onclick=e=>{const b=e.target.closest("[data-lf],[data-lk]");if(b){if(b.dataset.lf)libF=b.dataset.lf;else libK=b.dataset.lk;drawVip()}};
+$("cats").onclick=e=>{const b=e.target.closest("[data-cat]");if(!b)return;const f=b.dataset.e,c=b.dataset.cat;setLib(f,c);drawVip();$("cats").querySelector(`[data-e="${f}"][data-cat="${c}"]`).focus({preventScroll:true});
+ /* điện thoại: danh sách nằm dưới màn hình nên cuộn tới */
+ if(innerWidth<=760&&$("libBand").getBoundingClientRect().top>innerHeight*.6)$("libBand").scrollIntoView({behavior:"smooth",block:"start"})};
+$("libFilter").onclick=e=>{const b=e.target.closest("[data-lf]");if(b){libF=b.dataset.lf;drawVip();$("libFilter").querySelector(`[data-lf="${libF}"]`).focus()}};
 $("libList").onclick=e=>{const b=e.target.closest("button[data-st]");if(!b)return;
  if(b.dataset.st==="doing"&&exam&&!exam.done){openExam();return}
  if(b.dataset.vip)startVip(b.dataset.vip)};
