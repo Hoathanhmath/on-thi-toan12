@@ -265,7 +265,7 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
    <p class="lead">Đề thi thử đúng cấu trúc đề thi hiện hành, chấm điểm thang 10 ngay khi nộp bài, kèm lời giải chi tiết từng câu.</p>
    <p id="homeNote" class="hkday" hidden></p>
    <div class="acts">
-    <button class="btn white" id="bStart">Thi đề mẫu</button>
+    <button class="btn white" id="bStart">Vào thi</button>
     <button class="btn ghost" id="bResume" hidden>Làm tiếp bài đang dở</button>
     <button class="btn ghost" data-go="hk">Đề học kỳ</button>
     <button class="btn ghost" data-go="tn">Đề tốt nghiệp</button>
@@ -582,7 +582,7 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
  </div>
  <div class="card" style="margin-top:24px" id="hkCard">
   <h3>Cấu trúc đề học kỳ</h3>
-  <p class="small">Dùng cho đề mẫu, đề thi thử và các đề thuộc Học kỳ 1, Học kỳ 2. Cấu trúc đề tốt nghiệp THPT cố định theo quy định của Bộ nên không chỉnh ở đây.</p>
+  <p class="small">Dùng cho đề thi thử và các đề thuộc Học kỳ 1, Học kỳ 2. Cấu trúc đề tốt nghiệp THPT cố định theo quy định của Bộ nên không chỉnh ở đây.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn alt" id="hkA">Giống đề tốt nghiệp (12 – 4 – 6)</button><button class="btn alt" id="hkB">Có tự luận 3 điểm (Công văn 7991)</button></div>
   <div style="overflow-x:auto;margin-top:10px"><table class="ltx" id="hkTab"></table></div>
   <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;align-items:center"><label class="small">Chấm câu Đúng/Sai <select id="hkDs" style="max-width:100%;min-height:44px"><option value="bac">Theo bậc như đề tốt nghiệp (0,1 – 0,25 – 0,5 – 1)</option><option value="deu">Mỗi ý đúng được điểm bằng nhau</option></select></label><label class="small">Thời gian (phút) <input id="hkMin" type="number" min="5" max="180" style="width:80px"></label></div>
@@ -606,7 +606,7 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
    <label class="small"><input type="checkbox" id="mxMixO"> Trộn phương án A–D (câu nhiều lựa chọn)</label>
   </div>
   <p class="small" id="mxCheck" style="margin-top:8px"></p>
-  <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="btn" id="mxSave">Lưu ma trận</button><button class="btn alt" id="mx01">Dùng ma trận theo đề mẫu</button><span class="small" id="mxMsg"></span></div>
+  <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="btn" id="mxSave">Lưu ma trận</button><button class="btn alt" id="mx01">Dùng ma trận mặc định</button><span class="small" id="mxMsg"></span></div>
  </div>
  </div></section>
 </main>
@@ -888,7 +888,7 @@ function drawHome(){
   return `<div class="tbar"><span>${t}</span><span>${p==null?"–":p+"%"}</span><div class="bar"><i style="width:${p||0}%;background:${p==null?"transparent":p<50?"var(--acc)":"var(--brand)"}"></i></div></div>`}).join("");
  const HR=H.slice().reverse(),can=HR.some(h=>h.s);
  $("histNote").textContent=!can?"":"Bấm vào tên bài để xem lại toàn bộ bài làm và lời giải."+(HR.slice(0,histN).some(h=>!h.s)?" Bài không gạch chân được làm trước khi có tính năng này nên chỉ còn điểm.":"")+(acc.uid&&!acc.admin?" Thầy cô quản trị cũng xem được các bài em nộp.":"");
- $("hist").innerHTML=H.length?HR.slice(0,histN).map(h=>`<li><span>${h.s?`<button class="hlink" data-hid="${+h.hid}">${esc(h.title||"Đề thi thử")}</button>`:esc(h.title||"Đề thi thử")}<br><span class="small">${esc(dd2(h.date))} · ${esc(h.mins)} phút</span></span><b>${fmtNum(h.score)}/${h.max||10}</b></li>`).join(""):`<li><span class="small">Chưa có bài thi nào. Bấm nút “Thi đề mẫu” ở trên hoặc vào Thư viện đề để chọn đề.</span></li>`;
+ $("hist").innerHTML=H.length?HR.slice(0,histN).map(h=>`<li><span>${h.s?`<button class="hlink" data-hid="${+h.hid}">${esc(h.title||"Đề thi thử")}</button>`:esc(h.title||"Đề thi thử")}<br><span class="small">${esc(dd2(h.date))} · ${esc(h.mins)} phút</span></span><b>${fmtNum(h.score)}/${h.max||10}</b></li>`).join(""):`<li><span class="small">Chưa có bài thi nào. Em vào trang Đề học kỳ hoặc Đề tốt nghiệp để chọn đề.</span></li>`;
  $("histMore").hidden=H.length<=histN;
  $("bResume").hidden=!(exam&&!exam.done);
  const d=load(K.date,"");$("examDate").value=d;drawCD();
@@ -988,27 +988,15 @@ function drawPast(){
    math(b)};
   draw();if(vw)b.querySelectorAll("[data-tk]").forEach(x=>x.disabled=true);else bindQ(b,q,()=>exam.ans[id],v=>{exam.ans[id]=v;regrade();draw();drawScore()},()=>true)});
 }
-function buildExam(){
- const AG=allG(),Q=markDup(allQ().map(q=>({q})),g=>AG[g]).filter(x=>!x.dup).map(x=>x.q),ids=[],R=rule("tn");
- PARTS.forEach(([t])=>{const n=R.n[t];
-  const pool=Q.filter(q=>q.type===t),units=[],seen={};
-  pool.forEach(q=>{if(q.group){if(!seen[q.group]){seen[q.group]=[];units.push(seen[q.group])}seen[q.group].push(q.id)}else units.push([q.id])});
-  let got=[];for(const u of shuffle(units)){if(got.length+u.length<=n)got=got.concat(u);if(got.length===n)break}
-  ids.push(...got);
- });
- return newExam({ids,title:"Đề tổng hợp ngẫu nhiên",key:"mau-ngau-nhien",fmt:"tn"});
-}
 /* Mỗi bài thi giữ riêng một bản cách chấm, thầy cô đổi cấu trúc giữa chừng không ảnh hưởng bài đang làm */
 function newExam(o){const R=JSON.parse(JSON.stringify(rule(o.fmt))),dur=(o.min||R.min)*60;delete o.min;return Object.assign({rule:R,ans:{},flags:{},i:0,start:Date.now(),dur,left:dur,done:false},o)}
-/* Câu xếp trước trong đề mẫu Học kỳ 1 để đề khớp ma trận Sở GDĐT Cần Thơ */
+/* Câu cài sẵn dùng để tính ma trận mặc định của từng kỳ thi (MXT); FIX1 xếp câu Học kỳ 1 khớp ma trận Sở GDĐT Cần Thơ */
 const FIX1=["hk1-tn1","hk1-tn2","hk1-tn3","hk1-tn13","hk1-tn14","hk1-tn15","hk1-tn16","hk1-tn17","hk1-tn18","hk1-tn19","hk1-tn11","hk1-tn12","hk1-ds5","hk1-ds6","hk1-ds7","hk1-ds8","hk1-tl7","hk1-tl1","hk1-tl3","hk1-tl8","hk1-tl5","hk1-tl4"],fixAt=q=>{const i=FIX1.indexOf(q.id);return i<0?99:i};
 const fixedIds=f=>{const R=rule(f),ids=[];PARTS.forEach(([t])=>BASE.filter(q=>q.set===f&&q.type===t).sort((a,b)=>fixAt(a)-fixAt(b)).slice(0,R.n[t]).forEach(q=>ids.push(q.id)));return ids};
-const buildFixed=f=>newExam({ids:fixedIds(f),title:"Đề mẫu "+FMT[f]+" số 01",key:"mau-"+f,fmt:f});
 function begin(make){
  const fresh=()=>{exam=make();keep();openExam()};
  if(exam&&!exam.done)ask("Bắt đầu đề mới?","Em đang có một bài làm dở. Bắt đầu đề mới sẽ bỏ bài đó.","Làm đề mới",fresh);else fresh();
 }
-function startExam(){begin(buildExam)}
 function startVip(id){
  const v=vipExams.find(x=>x.id===id);if(!v||(v.tier!=="free"&&!hasPro(fmtOf(v))))return;
  const qs=(Array.isArray(v.questions)?v.questions:[]).filter(q=>!validQ(q)).map(q=>Object.assign({},q,{id:"vip:"+id+":"+q.id}));
@@ -1051,7 +1039,7 @@ $("bSubmit").onclick=()=>{
  const left=exam.ids.filter(id=>!answered(byId(id),exam.ans[id])).length;
  ask("Nộp bài?",left?`Em còn ${left} câu chưa trả lời. Sau khi nộp sẽ không sửa được bài.`:"Em đã trả lời tất cả các câu. Sau khi nộp sẽ không sửa được bài.","Nộp bài",finish);
 };
-$("bStart").onclick=()=>{if(biHidden("mau-"+homeF)){libCat="mau";go(scOf(homeF))}else begin(()=>buildFixed(homeF))};
+$("bStart").onclick=()=>{libCat="mau";libF="all";go(scOf(homeF));libK=homeF==="tn"?"all":homeF;drawVip()};
 $("bMock").onclick=()=>{libCat="mock";mockF=homeF;libF="all";go(scOf(homeF))};
 $("bResume").onclick=()=>{if(exam&&!exam.done)openExam()};
 
@@ -1586,16 +1574,7 @@ $("vipAdminList").addEventListener("click",async e=>{
  const t=e.target.closest("[data-vtier]");if(t&&acc.db&&acc.admin){const v=vipExams.find(x=>x.id===t.dataset.vtier);if(!v)return;const to=isVip(v)?"free":"vip";
   t.disabled=true;try{await acc.db.doc("vip/"+v.id).set({tier:to,at:Date.now()},{merge:true})}catch(err){t.textContent="Lỗi, thử lại"}t.disabled=false}
 });
-/* Ẩn/hiện các đề mẫu cài sẵn (lưu ở meta/settings.hide) */
-const BUILTIN=FKEYS.map(f=>["mau-"+f,f,`Đề mẫu ${FMT[f]} số 01`]).concat([["mau-ngau-nhien","tn","Đề tổng hợp ngẫu nhiên"]]);
-const biHidden=k=>!!(siteCfg.hide&&siteCfg.hide[k]);
-function drawBuiltin(){const va=$("vipAdminList");if(!va||!acc.admin)return;
- BUILTIN.filter(([,f])=>adShow(f,0)).forEach(([k,f,n])=>{const t=n+" (cài sẵn)";const d=document.createElement("div");d.className="urow";
-  const s=document.createElement("span");s.innerHTML=`<span class="badge free">ĐỀ MẪU</span> <span class="tag">${FMT[f]}</span> `+esc(t)+(biHidden(k)?` <span class="small">· đang ẩn</span>`:"");d.appendChild(s);
-  const b=document.createElement("button");b.className="btn alt";b.dataset.bi=k;b.textContent=biHidden(k)?"Hiện lại":"Ẩn đề";d.appendChild(b);va.appendChild(d)})}
-$("vipAdminList").addEventListener("click",async e=>{const b=e.target.closest("[data-bi]");if(!b||!acc.db||!acc.admin)return;const k=b.dataset.bi;b.disabled=true;
- try{await acc.db.doc("meta/settings").set({hide:{[k]:!biHidden(k)}},{merge:true})}catch(err){b.textContent="Lỗi, thử lại"}b.disabled=false});
-function applyCfg(){$("bStart").textContent=biHidden("mau-"+homeF)?`Vào trang Đề ${SC[scOf(homeF)].toLowerCase()}`:`Thi đề mẫu ${FMT[homeF]} (${rule(homeF).min} phút)`;if(cur==="admin")drawHk()}
+function applyCfg(){$("bStart").textContent=`Vào thi ${FMT[homeF]}`;if(cur==="admin")drawHk()}
 $("vipAdminList").addEventListener("click",async e=>{const b=e.target.closest("[data-vhide]");if(!b||!acc.db||!acc.admin)return;const v=vipExams.find(x=>x.id===b.dataset.vhide);if(!v)return;
  b.disabled=true;try{await acc.db.doc("vip/"+v.id).set({hidden:!v.hidden},{merge:true})}catch(err){b.textContent="Lỗi, thử lại"}b.disabled=false});
 /* ===== Chân trang ===== */
@@ -1639,7 +1618,7 @@ $("ctSave").addEventListener("click",async()=>{
 const MOCK_KEY="thi-thu";
 let mockF="tn";
 const mockKey=f=>MOCK_KEY+"-"+f;
-/* Ma trận mặc định của mỗi kỳ thi lấy theo đề mẫu cài sẵn */
+/* Ma trận mặc định của mỗi kỳ thi, tính từ fixedIds */
 /* Ma trận cuối kì 1 Toán 12 năm học 2026 - 2027 của Sở GDĐT Cần Thơ: số câu theo dạng và chủ đề */
 const CT={tn:{"Hàm số – Đạo hàm":3,"Vectơ và hệ tọa độ":7,"Thống kê":2},ds:{"Hàm số – Đạo hàm":3,"Vectơ và hệ tọa độ":1},tl:{"Hàm số – Đạo hàm":3,"Vectơ và hệ tọa độ":2,"Thống kê":1},tuluan:{}};
 const ctSum=(k,tp)=>tp?PARTS.reduce((a,[t])=>a+(CT[t][tp]||0),0):Object.values(CT[k]).reduce((a,b)=>a+b,0);
@@ -1679,7 +1658,7 @@ function markDup(items,gstem){
 /* Ngân hàng chung: câu cài sẵn + câu thầy cô thêm + câu trong mọi đề đã đăng */
 function bankAll(o){
  const items=[],G={},XQ=new Set(extra.questions);
- if(o.bank!==false)allQ().forEach(q=>{if(!validQ(q)){const mine=XQ.has(q),base=!mine||BID.has(q.id);items.push({q,src:!base?"Thầy cô thêm":`Đề mẫu ${FMT[q.set]||"cài sẵn"}${mine?" (đã sửa)":""}`,sk:base?"base":"gv"})}});
+ if(o.bank!==false)allQ().forEach(q=>{if(!validQ(q)){const mine=XQ.has(q),base=!mine||BID.has(q.id);items.push({q,src:!base?"Thầy cô thêm":`Câu cài sẵn${FMT[q.set]?" "+FMT[q.set]:""}${mine?" (đã sửa)":""}`,sk:base?"base":"gv"})}});
  if(o.exams!==false)vipExams.forEach(v=>{if(v.hidden&&!o.hiddenToo)return;
   const src=(v.kho?"Kho riêng: ":isVip(v)?"Đề VIP: ":"Đề mẫu: ")+String(v.title||v.id);
   (Array.isArray(v.questions)?v.questions:[]).forEach(q=>{if(validQ(q))return;
@@ -1764,7 +1743,7 @@ function hkNote(){const x=siteCfg.hkExam||HKEX0,n=x.date?Math.round((Date.parse(
  [["homeNote",on],["libNote",on&&libS==="hk"]].forEach(([id,v])=>{$(id).hidden=!v;$(id).textContent=t})}
 $("hkExSave").onclick=async()=>{const x={name:$("hkExName").value.trim(),date:$("hkExDate").value},M=$("hkExMsg");if(dateBad($("hkCard"))){M.textContent="Ngày thi chưa đúng dạng dd/mm/yyyy.";return}M.textContent="Đang lưu…";try{await acc.db.doc("meta/settings").set({hkExam:x},{mergeFields:["hkExam"]});hkExDirty=false;M.textContent=x.name&&x.date?"Đã lưu.":"Đã lưu. Thiếu tên hoặc ngày thì app không hiện lịch thi."}catch(e){M.textContent="Lưu không được: "+(e.message||e)}};
 $("hkA").onclick=()=>{hkFill(RULE_TN);hkTouch()};$("hkB").onclick=()=>{hkFill(RULE_7991);hkTouch()};
-$("hkSave").onclick=async()=>{const R=hkRead();$("hkMsg").textContent="Đang lưu…";try{await acc.db.doc("meta/settings").set({hk:R},{mergeFields:["hk"]});hkDirty=false;$("hkMsg").textContent="Đã lưu. Đề mẫu và đề thi thử học kỳ dùng cấu trúc này từ bây giờ."}catch(e){$("hkMsg").textContent="Lưu không được: "+(e.message||e)}};
+$("hkSave").onclick=async()=>{const R=hkRead();$("hkMsg").textContent="Đang lưu…";try{await acc.db.doc("meta/settings").set({hk:R},{mergeFields:["hk"]});hkDirty=false;$("hkMsg").textContent="Đã lưu. Đề thi thử học kỳ dùng cấu trúc này từ bây giờ."}catch(e){$("hkMsg").textContent="Lưu không được: "+(e.message||e)}};
 function drawMockAdmin(){
  drawHk();if(mxDirty)return;const cfg=mockCfg(mxF),pool=mockPool(cfg);
  const cnt=(t,tp)=>pool.qs.filter(q=>q.type===t&&q.topic===tp&&!pool.K.get(q.id).dup).length;
@@ -2121,7 +2100,7 @@ const exGroup=v=>v.kho?2:isVip(v)?1:0;
 const AK="onthi12.adFilter";let adF=Object.assign({f:"hk1",g:"all"},load(AK,{}));
 const adShow=(f,g)=>(adF.f==="all"||adF.f===f)&&(adF.g==="all"||+adF.g===g);
 function drawAdFilter(){
- const L=vipExams.map(v=>[fmtOf(v),exGroup(v)]).concat(BUILTIN.map(b=>[b[1],0])),kho=L.some(x=>x[1]===2);if(!kho&&+adF.g===2)adF.g="all";
+ const L=vipExams.map(v=>[fmtOf(v),exGroup(v)]),kho=L.some(x=>x[1]===2);if(!kho&&+adF.g===2)adF.g="all";
  const chip=(a,k,t,n)=>`<button class="chip" data-${a}="${k}" aria-pressed="${String(adF[a==="af"?"f":"g"])===String(k)}">${t} (${n})</button>`;
  $("adFmt").innerHTML=[["all","Mọi kỳ thi"],...["hk1","hk2","tn"].map(k=>[k,FMT[k]])].map(([k,t])=>chip("af",k,t,L.filter(x=>k==="all"||x[0]===k).length)).join("");
  const M=L.filter(x=>adF.f==="all"||x[0]===adF.f);
@@ -2145,9 +2124,7 @@ const isVip=v=>v.tier!=="free";
 let libCat="mau",libF="all",libK="all",libS="hk";
 const libItems=cat=>libAll(cat).filter(v=>scOf(fmtOf(v))===libS);
 function libAll(cat){
- if(cat==="mau")return [
-  ...BUILTIN.filter(([k])=>!biHidden(k)).map(([key,f,title])=>({key,fmt:f,std:key,title,minutes:rule(f).min,n:key==="mau-ngau-nhien"?ruleN(rule(f)):fixedIds(f).length,desc:key==="mau-ngau-nhien"?"Rút ngẫu nhiên từ ngân hàng câu hỏi theo cấu trúc đề tốt nghiệp, mỗi lần làm là một đề khác.":f==="tn"?"Đúng cấu trúc đề tốt nghiệp THPT: nhiều lựa chọn, đúng/sai, trả lời ngắn.":f==="hk1"?(isCT(Object.assign(mockCfg(f),{tp:MXT(f)}))?"Theo ma trận cuối kì 1 của Sở GD&ĐT Cần Thơ: ứng dụng đạo hàm, vectơ và hệ tọa độ, thống kê.":"Ứng dụng đạo hàm, vectơ và hệ tọa độ, thống kê."):"Nguyên hàm – tích phân, tọa độ Oxyz, xác suất có điều kiện."}))
- ].concat(sortExams(vipExams.filter(v=>!isVip(v)&&!v.hidden)).map(v=>Object.assign({key:"lib:"+v.id,n:(v.questions||[]).length},v)));
+ if(cat==="mau")return sortExams(vipExams.filter(v=>!isVip(v)&&!v.hidden)).map(v=>Object.assign({key:"lib:"+v.id,n:(v.questions||[]).length},v));
  return sortExams(vipExams.filter(v=>isVip(v)&&!v.hidden)).map(v=>Object.assign({key:"lib:"+v.id,n:(v.questions||[]).length},v));
 }
 function status(key){
@@ -2162,10 +2139,12 @@ function card(v,tier){
  let res="";if(st.s==="done"||st.H.length){const best=st.H.reduce((m,h)=>h.score>m.score?h:m,st.H[0]);const last=st.H[st.H.length-1];
   res=`<p class="res">Điểm cao nhất <b>${esc(fmtNum(best.score))}/${esc(best.max||10)}</b> · ${st.H.length} lần làm · lần gần nhất ${esc(dd2(last.date))}</p>`}
  const label=!ok?"Cần tài khoản VIP":st.s==="doing"?"Làm tiếp":st.s==="done"?"Thi lại":"Vào thi";
- const data=v.std?`data-std="${v.std}"`:`data-vip="${esc(v.id)}"`;
+ const data=`data-vip="${esc(v.id)}"`;
  const cls=!ok?"alt":st.s==="doing"?"acc":st.s==="done"?"alt":(tier==="free"?"":"acc");
  return `<div class="vcard ${tier} ${ok?"":"lock"} ${st.s==="done"?"isdone":""}"><div class="meta">${badge}${stl}<span class="tag"><b>${FMT[fmtOf(v)]}</b></span><span class="tag">${esc(v.n)} câu</span><span class="tag">${esc(+v.minutes||90)} phút</span></div><h3>${esc(v.title||"Đề thi")}</h3><p class="small">${esc(v.desc||"")}</p>${res}<button class="btn ${cls}" ${data} data-st="${st.s}" ${ok?"":"disabled"}>${label}</button></div>`;
 }
+/* Trang chưa có đề mẫu nào thì không hiện ô "Luyện đề mẫu" */
+const libShown=()=>libCat==="mau"&&!libItems("mau").length?"vip":libCat;
 function drawVip0(){
  const st=$("vipStatus"),lk=$("vipLock"),SF=libS==="tn"?"tn":"hk1",mine=hasPro(SF),nm=SC[libS].toLowerCase();
  $("libH1").textContent=libS==="tn"?"Đề thi tốt nghiệp THPT môn Toán":"Đề thi học kỳ môn Toán 12";hkNote();
@@ -2173,10 +2152,10 @@ function drawVip0(){
  else if(!acc.uid)st.textContent="Em đang dùng app ở chế độ khách: làm được đề thi mẫu, đề VIP cần đăng nhập.";
  else st.innerHTML=`<span class="role ${role()}">${role()==="vip"?scName(Object.keys(acc.sc)):ROLE[role()]}</span> `+(acc.admin?"Tài khoản quản trị: xem và làm được mọi đề.":acc.pro?`Em đang dùng ${scEnds(acc.sc)}.`:"Tài khoản thông thường: làm được mọi đề thi mẫu.");
  const cnt=c=>{const L=libItems(c);return [L.length,L.filter(v=>status(v.key).s==="done").length]};
- const [m1,m2]=cnt("mau"),[v1,v2]=cnt("vip");
- $("cats").innerHTML=`<button class="cat" data-cat="mau" aria-pressed="${libCat==="mau"}"><b>Luyện đề mẫu</b><small>${m1} đề · em đã thi ${m2}, còn ${m1-m2} đề chưa thi</small></button>`+
-  `<button class="cat vipc" data-cat="vip" aria-pressed="${libCat==="vip"}"><b>★ Luyện đề VIP</b><small>${mine?`${v1} đề · em đã thi ${v2}, còn ${v1-v2} đề chưa thi`:"dành cho tài khoản VIP "+SC[libS]}</small></button>`;
- const tier=libCat==="mau"?"free":"vip";
+ const [m1,m2]=cnt("mau"),[v1,v2]=cnt("vip"),CAT=libShown();
+ $("cats").innerHTML=(m1?`<button class="cat" data-cat="mau" aria-pressed="${CAT==="mau"}"><b>Luyện đề mẫu</b><small>${m1} đề · em đã thi ${m2}, còn ${m1-m2} đề chưa thi</small></button>`:"")+
+  `<button class="cat vipc" data-cat="vip" aria-pressed="${CAT==="vip"}"><b>★ Luyện đề VIP</b><small>${mine?`${v1} đề · em đã thi ${v2}, còn ${v1-v2} đề chưa thi`:"dành cho tài khoản VIP "+SC[libS]}</small></button>`;
+ const tier=CAT==="mau"?"free":"vip";
  $("libBand").className="band "+(tier==="vip"?"libvip":"freeband");
  $("libBadge").innerHTML=tier==="free"?`<span class="badge free">ĐỀ MẪU</span>`:`<span class="badge vip">★ VIP</span>`;
  $("libTitle").textContent=tier==="free"?`Đề mẫu ${nm}`:`Đề VIP ${nm}`;
@@ -2188,14 +2167,14 @@ function drawVip0(){
  const L=$("libList");
  if(tier==="vip"&&vipErr){L.innerHTML=`<p>${esc(vipErr)}</p>`;return}
  if(tier==="vip"&&!acc.db){L.innerHTML=acc.ready?`<p class="small">App chưa kết nối được máy chủ nên chưa hiện danh sách đề VIP.</p>`:"";return}
- const items=libItems(libCat).filter(v=>libK==="all"||fmtOf(v)===libK).filter(v=>{const s=status(v.key).s;return libF==="all"||(libF==="done"?s==="done":s!=="done")});
+ const items=libItems(CAT).filter(v=>libK==="all"||fmtOf(v)===libK).filter(v=>{const s=status(v.key).s;return libF==="all"||(libF==="done"?s==="done":s!=="done")});
  L.innerHTML=items.length?items.map(v=>card(v,tier)).join(""):`<p class="small">${libK!=="all"?"Không có đề phù hợp với lựa chọn này.":libF==="all"?(tier==="vip"?"Chưa có đề VIP nào.":"Chưa có đề nào."):libF==="done"?"Em chưa thi đề nào trong mục này.":"Em đã thi hết các đề trong mục này. Giỏi lắm!"}</p>`;
 }
 $("cats").onclick=e=>{const b=e.target.closest("[data-cat]");if(b){libCat=b.dataset.cat;libF="all";drawVip()}};
 $("libFilter").onclick=e=>{const b=e.target.closest("[data-lf],[data-lk]");if(b){if(b.dataset.lf)libF=b.dataset.lf;else libK=b.dataset.lk;drawVip()}};
 $("libList").onclick=e=>{const b=e.target.closest("button[data-st]");if(!b)return;
  if(b.dataset.st==="doing"&&exam&&!exam.done){openExam();return}
- if(b.dataset.std==="mau-ngau-nhien")begin(buildExam);else if(b.dataset.std)begin(()=>buildFixed(b.dataset.std.slice(4)));else if(b.dataset.vip)startVip(b.dataset.vip)};
+ if(b.dataset.vip)startVip(b.dataset.vip)};
 
 /* ===== Quản trị ===== */
 async function loadUsers(){if(userDir)return userDir;const out={};try{const s=await acc.db.collection("users").get();s.docs.forEach(d=>out[d.id]=d.data())}catch(e){}userDir=out;return out}
@@ -2220,7 +2199,6 @@ function drawPosted(){
  const va=$("vipAdminList");va.innerHTML="";drawAdFilter();
  const AE=adminExams().filter(v=>adShow(fmtOf(v),exGroup(v)));$("ordAuto").disabled=!(siteCfg.order||[]).length;AE.forEach(v=>{const d=document.createElement("div");d.className="urow";const GE=AE.filter(x=>exGroup(x)===exGroup(v));const s=document.createElement("span");s.innerHTML=(isVip(v)?`<span class="badge vip">★ VIP</span> `:`<span class="badge free">ĐỀ MẪU</span> `)+`<span class="tag">${FMT[fmtOf(v)]}</span> `+esc(`${v.title||v.id} · ${(v.questions||[]).length} câu`);d.appendChild(s);
   const g=document.createElement("span");g.style.cssText="display:flex;gap:8px;flex-wrap:wrap";if(v.kho)s.innerHTML+=` <span class="small">· kho riêng của ngân hàng${v.hidden?"":" (đang hiện trong thư viện)"}</span>`;else if(v.hidden)s.innerHTML+=` <span class="small">· đang ẩn</span>`;g.innerHTML=ordBox(v,GE.indexOf(v),GE.length)+`<button class="btn" data-vedit="${esc(v.id)}">Sửa</button><button class="btn alt" data-vtier="${esc(v.id)}">${isVip(v)?"Chuyển sang Đề mẫu":"Chuyển sang ★ VIP"}</button><button class="btn alt" data-vhide="${esc(v.id)}">${v.hidden?"Hiện lại":"Ẩn đề"}</button><button class="btn alt" data-vdel="${esc(v.id)}">Xóa đề</button>`;d.appendChild(g);va.appendChild(d)});
- drawBuiltin();
  if(!va.children.length)va.innerHTML=`<p class="small" style="margin-top:12px">Không có đề nào khớp bộ lọc này.</p>`;
 }
 async function drawAdmin(){
