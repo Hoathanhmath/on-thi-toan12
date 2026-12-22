@@ -1,0 +1,86 @@
+rules_version = '2';
+// Quy tắc bảo mật cho app ôn thi Toán 12.
+// Sửa email ở dòng ADMIN cho trùng với file firebase-config.js, rồi dán toàn bộ vào
+// Firebase Console > Firestore Database > Rules > Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in [
+          "nukanthanh995@gmail.com"   // ADMIN: Gmail của thầy cô, cách nhau bằng dấu phẩy
+        ];
+    }
+    function proDoc() { return /databases/$(database)/documents/pro/$(request.auth.uid); }
+    function isVip() {
+      return isAdmin() || (signedIn() && exists(proDoc()) && proActive(get(proDoc()).data));
+    }
+    // VIP còn hạn: không có "until" là không thời hạn.
+    function proActive(d) {
+      return d.get("pro", false) == true && (d.get("until", null) == null || d.until > request.time);
+    }
+
+    // Câu hỏi thầy thêm và nhóm dữ kiện: ai cũng xem được, chỉ Quản trị sửa.
+    match /bank/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /meta/{id} { allow read: if true; allow write: if isAdmin(); }
+
+    // Đề thi: đề mẫu (tier = "free") ai cũng xem; đề VIP chỉ VIP và Quản trị đọc được.
+    match /vip/{id} {
+      allow read: if resource.data.get("tier", "vip") == "free" || isVip();
+      allow write: if isAdmin();
+    }
+
+    // Danh sách VIP: học sinh chỉ xem được của mình, chỉ Quản trị nâng/hạ.
+    match /pro/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // Thanh toán VIP: gói và giá ai cũng xem, tài khoản nhận tiền phải đăng nhập mới xem.
+    match /pay/{id} {
+      allow read: if id == "plans" || signedIn();
+      allow write: if isAdmin();
+    }
+    // Yêu cầu nâng cấp: học sinh chỉ tạo được yêu cầu "chờ duyệt" của mình, đúng giá gói.
+    match /orders/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if isAdmin() || (signedIn() && request.auth.uid == uid && validOrder(request.resource.data));
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid && resource.data.status == "wait");
+    }
+    function validOrder(d) {
+      return d.keys().hasOnly(["name", "email", "plan", "terms", "status", "at"])
+        && d.status == "wait" && d.at == request.time
+        && d.email == request.auth.token.email.lower()
+        && d.name is string && d.name.size() <= 120
+        && d.terms == get(/databases/$(database)/documents/pay/plans).data.plans[d.plan]
+        && d.terms.price > 0;
+    }
+    // Lịch sử thu tiền: chỉ Quản trị.
+    match /payments/{id} { allow read, write: if isAdmin(); }
+
+    // Danh bạ học sinh (tên, email) để Quản trị tìm và nâng VIP.
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Tiến độ làm bài của từng học sinh: chỉ chính em đó đọc/ghi.
+    match /data/users/{uid}/{doc} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Lượt truy cập.
+    match /visits/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+    match /stats/visits {
+      allow read: if true;
+      allow create: if signedIn();
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["total", "users"])
+        && request.resource.data.total == resource.data.get("total", 0) + 1
+        && request.resource.data.get("users", 0) >= resource.data.get("users", 0)
+        && request.resource.data.get("users", 0) <= resource.data.get("users", 0) + 1;
+    }
+  }
+}
