@@ -185,6 +185,8 @@ table.ltx{border-collapse:collapse;margin:8px 0}table.ltx td{border:1px solid va
 .vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:20px}
 .vcard{background:var(--panel);border-radius:18px;padding:20px;display:grid;gap:10px;align-content:start;border:2px solid transparent}
 .vcard.lock{opacity:.85}
+.ctcard{border:2px solid var(--acc)}.mthead{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center}
+.place{display:inline-flex;align-items:center;gap:6px;background:#c93a18;color:#fff;font-weight:800;font-size:20px;border-radius:999px;padding:6px 16px 6px 12px}
 .badge{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:13px;border-radius:8px;padding:3px 10px;white-space:nowrap}
 .badge.free{background:light-dark(#e4e8ff,#22295a);color:light-dark(#1a2db0,#b9c3ff);border:2px solid var(--brand)}
 .badge.vip{background:linear-gradient(135deg,#ffd84d,#f5a300);color:#3a2600;border:2px solid #c98400}
@@ -239,10 +241,10 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
 <nav class="top"><div class="wrap">
  <div class="logo"><b>Ôn thi</b> Toán 12</div>
  <button data-go="home" aria-current="true">Trang chủ</button>
- <button data-go="practice">Luyện tập</button>
+ <button data-go="matrix">Ma trận đề</button>
  <button data-go="hk">Đề học kỳ</button>
  <button data-go="tn">Đề tốt nghiệp</button>
- <button data-go="matrix">Ma trận đề</button>
+ <button data-go="practice">Luyện tập</button>
  <button data-go="bank" id="navBank" hidden>Ngân hàng câu hỏi</button>
  <button data-go="admin" id="navAdmin" hidden>Quản trị</button>
  <button data-go="pay" id="navPay" hidden>★ Nâng cấp VIP</button>
@@ -348,7 +350,7 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
  <section class="band"><div class="wrap">
   <h2>Ma trận đề và số lượng câu hỏi</h2>
   <p class="small" style="margin-top:6px" id="bankInfo"></p>
-  <div class="card" style="margin-top:20px"><h3>Ma trận đề thi thử</h3><div class="filters" id="bMtFmt"></div><p class="small" id="bMtNote" style="margin-top:4px"></p><div id="bMt"></div></div>
+  <div id="bMt"></div>
   <div class="card" style="margin-top:24px"><h3>Số câu trong ngân hàng</h3><p class="small" id="bMxNote" style="margin-top:4px"></p><div style="overflow-x:auto;margin-top:8px"><table class="ltx num" id="bMatrix"></table></div></div>
  </div></section>
 </main>
@@ -1678,12 +1680,11 @@ function matrixHTML(f){
  return `<div class="mtgrid"><div style="overflow-x:auto"><table class="ltx num">${left}</table></div>`+
   `<div style="overflow-x:auto"><table class="ltx num">${tr(["Dạng câu","Số câu","Điểm","Cách chấm"],1)}${PARTS.filter(([t])=>R.n[t]>0).map(([t])=>tr([TYPES[t],R.n[t],fmtNum(R.n[t]*R.p[t]),`<span class="small">${howPts(t,R)}</span>`])).join("")}${tr(["Cộng",tot,fmtNum(ruleP(R)),R.min+" phút"],1)}</table></div></div>`;
 }
-const mtNote=f=>f==="tn"?"Số câu và điểm từng phần theo cấu trúc đề của Bộ GD&ĐT. Bộ không công bố số câu cho từng chủ đề; bảng chủ đề dưới đây do thầy cô đặt để luyện tập.":isCT(mockCfg(f))?"Theo ma trận đề kiểm tra cuối kì 1 Toán 12, năm học 2026 - 2027, của Sở GD&ĐT Cần Thơ.":"Số câu, điểm từng phần và chủ đề do thầy cô đặt theo đề học kỳ của trường.";
-let mtF="tn";
-$("bMtFmt").onclick=e=>{const b=e.target.closest("[data-mf]");if(b){mtF=b.dataset.mf;drawMatrix()}};
+const mtNote=f=>f==="tn"?"Số câu và điểm từng phần theo cấu trúc đề của Bộ GD&ĐT. Bộ không công bố số câu cho từng chủ đề; bảng chủ đề dưới đây do thầy cô đặt để luyện tập.":isCT(mockCfg(f))?"Theo ma trận đề kiểm tra cuối kì 1 Toán 12, năm học 2026 - 2027, của Sở GD&ĐT Cần Thơ.":"Số câu, điểm từng phần và chủ đề do thầy cô đặt để luyện tập.";
+/* Trang Ma trận: Học kỳ 1 rồi Học kỳ 2; đề tốt nghiệp không có ma trận. Nhãn TP Cần Thơ chỉ hiện khi đề đúng ma trận của Sở */
 function drawMatrix(){
- $("bMtFmt").innerHTML=FKEYS.map(k=>`<button class="chip" data-mf="${k}" aria-pressed="${mtF===k}">${FMT[k]}</button>`).join("");
- $("bMtNote").textContent=mtNote(mtF);$("bMt").innerHTML=matrixHTML(mtF);
+ $("bMt").innerHTML=["hk1","hk2"].map(f=>{const ct=isCT(mockCfg(f));
+  return `<div class="card${ct?" ctcard":""}" data-mt="${f}" style="margin-top:20px"><div class="mthead"><h3>Ma trận đề ${FMT[f]}</h3>${ct?`<span class="place"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>TP Cần Thơ</span>`:""}</div><p class="small" style="margin-top:4px">${mtNote(f)}</p>${matrixHTML(f)}</div>`}).join("");
  const n=!acc.admin&&siteCfg.stat?siteCfg.stat:bankCount(bankAll({hiddenToo:acc.admin}).items);
  const at=(t,tp)=>+n[t+"|"+tp]||0,sum=a=>a.reduce((x,y)=>x+y,0),T=PARTS.map(([t])=>t);
  const all=sum(Object.values(n).map(Number)),TP=TOPICS.concat([...new Set(Object.keys(n).map(k=>k.slice(k.indexOf("|")+1)))].filter(t=>!TOPICS.includes(t))),shown=TP.filter(tp=>acc.admin||T.some(t=>at(t,tp)));
