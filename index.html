@@ -1002,8 +1002,11 @@ function startVip(id){
  const v=vipExams.find(x=>x.id===id);if(!v||(v.tier!=="free"&&!hasPro(fmtOf(v))))return;
  const qs=(Array.isArray(v.questions)?v.questions:[]).filter(q=>!validQ(q)).map(q=>Object.assign({},q,{id:"vip:"+id+":"+q.id}));
  if(!qs.length)return;
- const order=[];PARTS.forEach(([t])=>qs.filter(q=>q.type===t).forEach(q=>order.push(q.id)));
- begin(()=>newExam({ids:order,qs,groups:v.groups||{},vip:id,key:"lib:"+id,fmt:fmtOf(v),min:Math.max(5,Math.min(180,+v.minutes||90)),title:(v.tier==="free"?"":"VIP · ")+String(v.title||"Đề thi")}));
+ /* Lần đầu theo đúng thứ tự gốc; thi lại thì đảo câu trong từng phần (câu chung dữ kiện vẫn đi liền nhau) và đảo phương án A, B, C, D */
+ const again=load(K.hist,[]).some(h=>h.key==="lib:"+id),order=[];
+ PARTS.forEach(([t])=>{const U=[],g={};qs.filter(q=>q.type===t).forEach(q=>{if(q.group&&g[q.group])g[q.group].push(q.id);else{const u=[q.id];if(q.group)g[q.group]=u;U.push(u)}});
+  if(again)shuffle(U).forEach(u=>order.push(...u));else qs.filter(q=>q.type===t).forEach(q=>order.push(q.id))});
+ begin(()=>newExam({ids:order,qs:again?qs.map(q=>q.type==="tn"?mixTN(q):q):qs,groups:v.groups||{},vip:id,key:"lib:"+id,fmt:fmtOf(v),min:Math.max(5,Math.min(180,+v.minutes||90)),title:(v.tier==="free"?"":"VIP · ")+String(v.title||"Đề thi")}));
 }
 function openExam(){go("exam");drawExam();clearInterval(tick);let last=Date.now();
  tick=setInterval(()=>{const now=Date.now();if(exam.mock)exam.left=exam.dur-Math.floor((now-exam.start)/1000);else exam.left-=Math.round((now-last)/1000);last=now;if(exam.left<=0){exam.left=0;finish()}drawTimer();keep()},1000);drawTimer()}
@@ -1693,7 +1696,12 @@ function mockPick(cfg,pool){
  const ids=[];PARTS.forEach(([t])=>parts[t].forEach(u=>ids.push(...u)));
  return {ids,short,parts}}
 const MXL="ABCD";
+/* Câu có phương án hoặc lời giải nhắc tới vị trí A, B, C, D theo cách không tự đổi chữ được ("Cả A và B", "Tất cả đều đúng", "ba hàm số còn lại lần lượt…") thì giữ nguyên thứ tự phương án */
+const plain=h=>String(h||"").replace(/\$[^$]*\$/g," ").replace(/<[^>]*>/g," ");
+const fixedOpt=q=>q.options.length!==4||q.options.some(o=>/(^|[^A-Za-zÀ-ỹ])[A-D]\s*(,|và|hoặc)\s*[A-D](?![A-Za-zÀ-ỹ])|(tất cả|cả (hai|ba|bốn)|các) (phương án|đáp án|câu|ý|khẳng định|mệnh đề)|(ở|bên|phía) trên|đều (đúng|sai)|còn lại/i.test(plain(o)))
+ ||/còn lại[^.]*lần lượt|[A-D]\s*(,|và|hoặc)\s*[A-D](?![A-Za-zÀ-ỹ])|(^|[.;:]\s*)[A-D]\s*(đúng|sai|[:.)])/.test(plain(q.sol).trim());
 function mixTN(q){
+ if(fixedOpt(q))return q;
  const perm=shuffle([0,1,2,3]),c=Object.assign({},q);
  c.options=perm.map(i=>q.options[i]);c.key=perm.indexOf(q.key);
  if(typeof q.sol==="string")c.sol=q.sol.replace(/((?:[Cc]họn|[Đđ]áp án|[Pp]hương án)(?:\s*(?:đáp án|phương án|câu))?\s*:?\s*(?:<\/?b>|<\/?strong>|\*\*|\\textbf\{)?\s*)([A-D])(?![A-Za-zÀ-ỹ])/g,(m,a,l)=>a+MXL[perm.indexOf(MXL.indexOf(l))]);
@@ -2135,7 +2143,7 @@ function card(v,tier){
  const badge=tier==="free"?`<span class="badge free">ĐỀ MẪU</span>`:`<span class="badge vip">★ VIP</span>`;
  const stl={todo:`<span class="st todo">Chưa thi</span>`,doing:`<span class="st doing">Đang làm dở</span>`,done:`<span class="st done">✓ Đã thi</span>`}[st.s];
  let res="";if(st.s==="done"||st.H.length){const best=st.H.reduce((m,h)=>h.score>m.score?h:m,st.H[0]);const last=st.H[st.H.length-1];
-  res=`<p class="res">Điểm cao nhất <b>${esc(fmtNum(best.score))}/${esc(best.max||10)}</b> · ${st.H.length} lần làm · lần gần nhất ${esc(dd2(last.date))}</p>`}
+  res=`<p class="res">Điểm cao nhất <b>${esc(fmtNum(best.score))}/${esc(best.max||10)}</b> · ${st.H.length} lần làm · lần gần nhất ${esc(dd2(last.date))}<br>Thi lại: câu hỏi và phương án được trộn.</p>`}
  const label=!ok?"Cần tài khoản VIP":st.s==="doing"?"Làm tiếp":st.s==="done"?"Thi lại":"Vào thi";
  const data=`data-vip="${esc(v.id)}"`;
  const cls=!ok?"alt":st.s==="doing"?"acc":st.s==="done"?"alt":(tier==="free"?"":"acc");
