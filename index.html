@@ -228,6 +228,7 @@ table.ltx{border-collapse:collapse;margin:8px 0}table.ltx td{border:1px solid va
 .vipband .lockbox{border-color:#f0b400;background:light-dark(#ffffff,#2a2210)}
 .vcard .meta{display:flex;gap:8px;flex-wrap:wrap}
 .lockbox{background:var(--panel);border:2px dashed var(--acc);border-radius:18px;padding:20px;margin-top:20px}
+.ugh{margin-top:20px;display:flex;gap:8px;align-items:center}.ubox{margin-top:8px;max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bg)}.ubox>p{padding:12px 0}.ubox .urow:last-child{border-bottom:0}@media(max-width:760px){.ubox{max-height:60vh}}
 .urow{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .urow input[type=search],#uq{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;width:100%}
 /* modal */
@@ -485,18 +486,26 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
    <div id="texView" class="card" style="margin-top:12px;background:var(--bg)"></div>
   </div>
  </div>
+ <div class="card" id="waitCard" style="margin-top:24px">
+  <h3>Duyệt tài khoản VIP <span class="small" id="payWaitN"></span></h3>
+  <p class="msg bad" id="payErr" hidden></p>
+  <p class="small" style="margin-top:6px">Thầy mở app ngân hàng, tìm giao dịch có đúng số tiền và nội dung như dưới đây rồi mới bấm Duyệt.</p>
+  <div id="payWait"></div>
+ </div>
    <div class="card" id="accCard" style="margin-top:24px">
-    <h3>Phân loại tài khoản</h3>
+    <h3>Tài khoản</h3>
     <div class="roles">
      <div><span class="role admin">Quản trị</span><p class="small">Thầy cô quản lý app: phân loại tài khoản, đăng và xóa đề, làm được mọi đề. Gồm các email Gmail ghi trong file firebase-config.js và trong Quy tắc bảo mật Firestore.</p></div>
      <div><span class="role vip">★ VIP</span><p class="small">Học sinh làm được đề mẫu, thêm đề VIP và thi thử theo ba cấp: VIP Học kỳ, VIP Tốt nghiệp, VIP Tổng hợp (mở tất cả). Nâng bằng tay thì hạn mặc định là 30 ngày, thầy cô sửa được ở ô ngày; để trống là không thời hạn.</p></div>
      <div><span class="role std">Thông thường</span><p class="small">Mặc định khi học sinh đăng nhập lần đầu: làm đề thi mẫu, luyện tập, sổ lỗi sai.</p></div>
     </div>
-    <p class="small" style="margin:14px 0 10px">Gõ tên, email hoặc để trống để xem học sinh đã đăng nhập vào app, rồi chọn loại tài khoản cho từng em hoặc bấm Bài làm để xem các bài em đã nộp.</p>
+    <p class="small" style="margin:14px 0 10px">Chọn loại tài khoản cho từng em, hoặc bấm Bài làm để xem các bài em đã nộp. Đổi loại thì em đó tự chuyển sang nhóm tương ứng.</p>
     <input id="uq" type="search" placeholder="Tìm học sinh theo tên hoặc email" autocomplete="off" aria-label="Tìm học sinh">
-    <div id="uRes"></div>
-    <h3 style="margin-top:20px">Tài khoản VIP hiện có <span class="small" id="vipN"></span></h3>
-    <div id="proList"></div>
+    <p class="small" id="admList" style="margin-top:10px"></p>
+    <h4 class="ugh"><span class="role std">Thông thường</span> <span class="small" id="stdN"></span></h4>
+    <div id="uRes" class="ubox" tabindex="0" role="region" aria-label="Tài khoản thông thường"></div>
+    <h4 class="ugh"><span class="role vip">★ VIP</span> <span class="small" id="vipN"></span></h4>
+    <div id="proList" class="ubox" tabindex="0" role="region" aria-label="Tài khoản VIP"></div>
    </div>
  <div class="card" id="stuCard" style="margin-top:24px" hidden>
   <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3>Bài làm của <span id="stuName"></span></h3><button class="btn alt" id="stuClose">Đóng</button></div>
@@ -539,11 +548,7 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
  </div>
  <div class="card" style="margin-top:24px" id="payAdm">
   <h3>Thanh toán VIP</h3>
-  <p class="msg bad" id="payErr" hidden></p>
-  <h4 style="margin-top:14px">Chờ duyệt <span class="small" id="payWaitN"></span></h4>
-  <p class="small">Thầy mở app ngân hàng, tìm giao dịch có đúng số tiền và nội dung như dưới đây rồi mới bấm Duyệt.</p>
-  <div id="payWait"></div>
-  <h4 style="margin-top:22px">Lịch sử thu <span class="small" id="paySum"></span></h4>
+  <h4 style="margin-top:14px">Lịch sử thu <span class="small" id="paySum"></span></h4>
   <div id="payHist"></div>
   <h4 style="margin-top:22px">Gói VIP và tài khoản nhận tiền</h4>
   <p class="small">Mỗi gói mở đề VIP và thi thử của đúng loại đề thầy chọn. Mỗi gói chỉ điền một trong hai ô: số ngày, hoặc dùng đến hết ngày nào. Gói để trống giá thì học sinh không thấy. Muốn giảm giá thì điền ô Giá giảm; hết ngày giảm, gói tự về giá gốc. Để trống hết giá thì trang nâng cấp tự ẩn.</p>
@@ -711,12 +716,19 @@ async function signIn(){
   if(c==="auth/popup-blocked"||c==="auth/operation-not-supported-in-this-environment"){try{await acc.auth.signInWithRedirect(p)}catch(e2){}}
   else if(c!=="auth/popup-closed-by-user"&&c!=="auth/cancelled-popup-request")$("acct").title="Chưa đăng nhập được: "+c;}
 }
+/* Danh sách đề VIP ai cũng thấy: meta/vipList chỉ có tên, mô tả, thời gian, số câu; câu hỏi và đáp án vẫn nằm trong vip/ và bị khóa. Máy của Quản trị tự cập nhật mỗi khi đề đổi */
+let vipList={},vipListLive=false,vipListT=null;
+const listOf=()=>Object.fromEntries(vipExams.filter(v=>isVip(v)&&!v.hidden).sort((a,b)=>a.id<b.id?-1:1).map(v=>[v.id,{title:String(v.title||"Đề thi"),desc:String(v.desc||""),fmt:fmtOf(v),minutes:+v.minutes||90,n:(v.questions||[]).length}]));
+const listKey=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k].title,o[k].desc,o[k].fmt,o[k].minutes,o[k].n]));
+function syncVipList(){clearTimeout(vipListT);vipListT=setTimeout(()=>{
+ if(!acc.admin||!acc.db||!vipFull||!vipListLive)return;const list=listOf();
+ if(listKey(list)!==listKey(vipList))acc.db.doc("meta/vipList").set({list}).catch(()=>{})},800)}
 function subscribeVip(){
  if(vipUnsub){vipUnsub();vipUnsub=null}
  const C=acc.db.collection("vip"),full=hasPro("hk1")&&hasPro("tn"),free=C.where("tier","==","free");
  // Quy tắc bảo mật chỉ cho đọc đúng loại đề của gói, nên mỗi loại là một truy vấn riêng
  const Q=full?[C]:hasPro("hk1")?[free,C.where("fmt","==","hk1"),C.where("fmt","==","hk2")]:hasPro("tn")?[free,C.where("fmt","==","tn")]:[free],got=Q.map(()=>[]);
- const redraw=()=>{if(cur==="vip")drawVip();if(cur==="bank")drawBank();if(cur==="matrix")drawMatrix();if(cur==="admin")drawAdmin()};
+ const redraw=()=>{if(cur==="vip")drawVip();if(cur==="bank")drawBank();if(cur==="matrix")drawMatrix();if(cur==="admin")drawAdmin();syncVipList()};
  const U=Q.map((q,i)=>q.onSnapshot(s=>{vipErr="";vipFull=full&&!s.metadata.fromCache;got[i]=s.docs.map(d=>Object.assign({id:d.id},d.data()));vipExams=[...new Map(got.flat().map(v=>[v.id,v])).values()];redraw()},e=>{vipErr="Không tải được danh sách đề lúc này.";if(cur==="vip")drawVip()}));
  vipUnsub=()=>U.forEach(f=>f());
 }
@@ -728,6 +740,7 @@ function initAccount(){
  acc.db.collection("bank").onSnapshot(s=>{bankLive=true;extra={groups:extra.groups||{},questions:s.docs.map(d=>Object.assign({},d.data(),{id:d.id}))};if(cur==="bank")drawBank();if(cur==="matrix")drawMatrix();if(cur==="admin")drawAdmin()},()=>{});
  acc.db.doc("meta/settings").onSnapshot(s=>{siteCfg=s.exists?s.data():{};applyCfg();if(cur==="home")drawHome();if(cur==="vip")drawVip();if(cur==="bank")drawBank();if(cur==="matrix")drawMatrix();if(cur==="admin")drawAdmin()},()=>{});
  acc.db.doc("meta/contact").onSnapshot(s=>{siteContact=s.exists?s.data():{};drawFoot();fillContact()},()=>{});
+ acc.db.doc("meta/vipList").onSnapshot(s=>{vipList=s.exists&&s.data().list||{};vipListLive=!s.metadata.fromCache;if(cur==="vip")drawVip();syncVipList()},()=>{});
  watchCodes();watchPay();
  acc.db.doc("meta/groups").onSnapshot(s=>{extra=Object.assign({},extra,{groups:s.exists?(s.data().groups||{}):{}})},()=>{});
  acc.db.doc("stats/visits").onSnapshot(s=>{if(s.exists){const d=s.data();drawVisits(+d.total||0,+d.users||0)}},()=>{});
@@ -855,7 +868,7 @@ function go(v){
  document.querySelectorAll("nav.top button").forEach(b=>b.setAttribute("aria-current",b.dataset.go===(v==="vip"?libS:v)));
  document.querySelector("nav.top").hidden=v==="exam";$("siteFoot").classList.toggle("off",v==="exam");
  cur=v;scrollTo(0,0);
- if(v==="home")drawHome();if(v==="practice")drawPractice();if(v==="bank")drawBank();if(v==="matrix")drawMatrix();if(v==="pay")drawPay();if(v==="vip")drawVip();if(v==="admin")drawAdmin();
+ if(v==="home")drawHome();if(v==="practice")drawPractice();if(v==="bank")drawBank();if(v==="matrix")drawMatrix();if(v==="pay")drawPay();if(v==="vip")drawVip();if(v==="admin"){userDir=null;drawAdmin()}
 }
 let cur="home";
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
@@ -2036,7 +2049,7 @@ async function approve(o){
 }
 async function undoPay(x){const db=acc.db,pR=db.doc("pro/"+x.uid),yR=db.doc("payments/"+x.id);
  await db.runTransaction(async t=>{const y=await t.get(yR);if(!y.exists)throw new Error("Khoản này đã được hủy.");const oR=db.doc("orders/"+x.uid),o=await t.get(oR),v=y.data().prev;if(v)t.set(pR,v);else t.delete(pR);t.delete(yR);if(o.exists&&o.data().status!=="wait")t.delete(oR)})}
-$("payAdm").addEventListener("click",e=>{
+for(const c of ["waitCard","payAdm"])$(c).addEventListener("click",e=>{
  const fail=(b,er)=>{b.disabled=false;$("payErr").hidden=false;$("payErr").textContent=er.message||"Lỗi, thầy thử lại."};
  let b=e.target.closest("[data-pok]");
  if(b){const o=payWait.find(x=>x.id===b.dataset.pok);if(!o)return;ask("Đã nhận đủ tiền?",`${vnd(paid(o))}, nội dung ${payCode(o.id)}, từ ${o.name}. Bấm Duyệt để mở VIP ngay.`,"Duyệt",async()=>{b.disabled=true;try{await approve(o);await loadHist()}catch(er){fail(b,er)}});return}
@@ -2141,7 +2154,9 @@ const libItems=(cat,f)=>libAll(cat).filter(v=>fmtOf(v)===(f||libE));
 const LIBTP={hk1:"Hàm số · Vectơ · Thống kê",hk2:"Tích phân · Oxyz · Xác suất",tn:"Toàn bộ chương trình"};
 function libAll(cat){
  if(cat==="mau")return sortExams(vipExams.filter(v=>!isVip(v)&&!v.hidden)).map(v=>Object.assign({key:"lib:"+v.id,n:(v.questions||[]).length},v));
- return sortExams(vipExams.filter(v=>isVip(v)&&!v.hidden)).map(v=>Object.assign({key:"lib:"+v.id,n:(v.questions||[]).length},v));
+ /* đề chưa đủ quyền làm thì lấy từ danh sách công khai (locked) */
+ const shut=Object.entries(vipList).filter(([,v])=>!hasPro(fmtOf(v))).map(([id,v])=>Object.assign({},v,{id,tier:"vip",locked:true})),open=vipExams.filter(v=>isVip(v)&&!v.hidden&&hasPro(fmtOf(v)));
+ return sortExams(open.concat(shut)).map(v=>Object.assign({key:"lib:"+v.id,n:v.locked?v.n:(v.questions||[]).length},v));
 }
 function status(key){
  const H=load(K.hist,[]).filter(h=>h.key===key);
@@ -2154,22 +2169,22 @@ function card(v,tier){
  const stl={todo:`<span class="st todo">Chưa thi</span>`,doing:`<span class="st doing">Đang làm dở</span>`,done:`<span class="st done">✓ Đã thi</span>`}[st.s];
  let res="";if(st.s==="done"||st.H.length){const best=st.H.reduce((m,h)=>h.score>m.score?h:m,st.H[0]);const last=st.H[st.H.length-1];
   res=`<p class="res">Điểm cao nhất <b>${esc(fmtNum(best.score))}/${esc(best.max||10)}</b> · ${st.H.length} lần làm · lần gần nhất ${esc(dd2(last.date))}<br>Thi lại: câu hỏi và phương án được trộn.</p>`}
- const label=!ok?"Cần tài khoản VIP":st.s==="doing"?"Làm tiếp":st.s==="done"?"Thi lại":"Vào thi";
+ const label=!ok?"🔒 Vào thi":st.s==="doing"?"Làm tiếp":st.s==="done"?"Thi lại":"Vào thi";
  const data=`data-vip="${esc(v.id)}"`;
  const cls=!ok?"alt":st.s==="doing"?"acc":st.s==="done"?"alt":(tier==="free"?"":"acc");
- return `<div class="vcard ${tier} ${ok?"":"lock"} ${st.s==="done"?"isdone":""}"><div class="meta">${badge}${stl}<span class="tag">${esc(v.n)} câu</span><span class="tag">${esc(+v.minutes||90)} phút</span></div><h3>${esc(v.title||"Đề thi")}</h3><p class="small">${esc(v.desc||"")}</p>${res}<button class="btn ${cls}" ${data} data-st="${st.s}" ${ok?"":"disabled"}>${label}</button></div>`;
+ return `<div class="vcard ${tier} ${ok?"":"lock"} ${st.s==="done"?"isdone":""}"><div class="meta">${badge}${stl}<span class="tag">${esc(v.n)} câu</span><span class="tag">${esc(+v.minutes||90)} phút</span></div><h3>${esc(v.title||"Đề thi")}</h3><p class="small">${esc(v.desc||"")}</p>${res}<button class="btn ${cls}" ${data} data-st="${st.s}"${ok?"":" data-need=\"1\""}>${label}</button></div>`;
 }
 const libShown=()=>libCat||(libItems("mau").length?"mau":"vip");
 function drawVip(){
  const st=$("vipStatus"),lk=$("vipLock"),SF=libS==="tn"?"tn":"hk1",mine=hasPro(SF),nm=SC[libS].toLowerCase();
  $("libH1").textContent=libS==="tn"?"Đề thi tốt nghiệp THPT môn Toán":"Đề thi học kỳ môn Toán 12";hkNote();
  if(!acc.ready)st.textContent="Đang kiểm tra tài khoản…";
- else if(!acc.uid)st.textContent="Em đang dùng app ở chế độ khách: làm được đề thi mẫu, đề VIP cần đăng nhập.";
- else st.innerHTML=`<span class="role ${role()}">${role()==="vip"?scName(Object.keys(acc.sc)):ROLE[role()]}</span> `+(acc.admin?"Tài khoản quản trị: xem và làm được mọi đề.":acc.pro?`Em đang dùng ${scEnds(acc.sc)}.`:"Tài khoản thông thường: làm được mọi đề thi mẫu.");
+ else if(!acc.uid)st.textContent="Em đang dùng app ở chế độ khách: làm được đề mẫu và xem được danh sách đề VIP.";
+ else st.innerHTML=`<span class="role ${role()}">${role()==="vip"?scName(Object.keys(acc.sc)):ROLE[role()]}</span> `+(acc.admin?"Tài khoản quản trị: xem và làm được mọi đề.":acc.pro?`Em đang dùng ${scEnds(acc.sc)}.`:"Tài khoản thông thường: làm được mọi đề mẫu và xem được danh sách đề VIP.");
  const CAT=libShown(),H=load(K.hist,[]),need="Cần VIP "+SC[libS],cnt=(c,f)=>{const L=libItems(c,f);return L.length?`${L.length} đề · đã thi ${L.filter(v=>status(v.key).s==="done").length}`:"Chưa có đề"};
  const tile=(f,c,st,t,tn,x)=>`<button class="cat${c==="mau"?"":" vipc"}" data-cat="${c}" data-e="${f}" aria-pressed="${f===libE&&c===CAT}"><b>${st}<span class="lg">${t}</span><span class="sm">${tn}</span></b><small>${x}</small></button>`;
  $("cats").innerHTML=(libS==="tn"?["tn"]:["hk1","hk2"]).map(f=>{const n=H.filter(h=>h.key===mockKey(f)).length;
-  return `<div class="catrow${f===libE?" on":""}" role="group" aria-label="${FMT[f]}"><div class="catlb"><b>${FMT[f]}</b><small>${LIBTP[f]}</small></div>`+tile(f,"mau","","Luyện đề mẫu","Đề mẫu",cnt("mau",f))+tile(f,"vip","★ ","Luyện đề VIP","Đề VIP",mine?cnt("vip",f):need)+tile(f,"mock","★ ","Thi thử trực tuyến","Thi thử",mine?(n?`Đề mới · đã thi ${n} lần`:"Đề mới mỗi lần thi"):need)+`</div>`}).join("");
+  return `<div class="catrow${f===libE?" on":""}" role="group" aria-label="${FMT[f]}"><div class="catlb"><b>${FMT[f]}</b><small>${LIBTP[f]}</small></div>`+tile(f,"mau","","Luyện đề mẫu","Đề mẫu",cnt("mau",f))+tile(f,"vip","★ ","Luyện đề VIP","Đề VIP",mine?cnt("vip",f):(n=>n?`${n} đề · cần VIP`:need)(libItems("vip",f).length))+tile(f,"mock","★ ","Thi thử trực tuyến","Thi thử",mine?(n?`Đề mới · đã thi ${n} lần`:"Đề mới mỗi lần thi"):need)+`</div>`}).join("");
  const tier=CAT==="mau"?"free":"vip",mock=CAT==="mock";
  $("libBand").className="band "+(tier==="vip"?"libvip":"freeband");
  $("libBadge").innerHTML=tier==="free"?`<span class="badge free">ĐỀ MẪU</span>`:`<span class="badge vip">★ VIP</span>`;
@@ -2177,7 +2192,7 @@ function drawVip(){
  const all=mock?[]:libItems(CAT),isDone=v=>status(v.key).s==="done",nd=all.filter(isDone).length;
  $("libFilter").hidden=!all.length;
  $("libFilter").innerHTML=[["all","Tất cả",all.length],["todo","Chưa thi",all.length-nd],["done","Đã thi",nd]].map(([k,l,n])=>`<button data-lf="${k}" aria-pressed="${libF===k}">${l} (${n})</button>`).join("");
- lk.hidden=tier==="free"||mock||!acc.ready||mine;
+ lk.hidden=tier==="free"||mock||!acc.ready||mine||all.length>0;
  lk.innerHTML=!acc.uid?`<h3>Cần đăng nhập để vào đề VIP</h3><p style="margin-top:8px">Em hãy bấm nút <b>Đăng nhập bằng Google</b> ở góc trên. Nếu đang mở link trong Zalo hoặc Facebook, em chọn “Mở bằng trình duyệt” (Chrome, Safari) rồi đăng nhập.</p>`
   :hasPro()?`<h3>Em chưa mở đề ${nm}</h3><p style="margin-top:8px">Gói hiện tại của em chỉ gồm đề ${SC[libS==="tn"?"hk":"tn"].toLowerCase()}. ${planKeys().length?`Mua thêm gói khác thì hạn của gói đang dùng vẫn giữ nguyên.</p><button class="btn acc" data-go="pay" style="margin-top:12px">★ Xem gói VIP</button>`:"Em hãy báo thầy cô nếu muốn mở thêm.</p>"}`
   :`<h3>Đề VIP dành cho tài khoản VIP</h3><p style="margin-top:8px">Tài khoản của em đang là loại Thông thường. ${planKeys().length?`Em chọn gói và chuyển khoản bằng mã QR; khi thầy duyệt, mục này tự mở khóa.</p><button class="btn acc" data-go="pay" style="margin-top:12px">★ Nâng cấp VIP</button>`:"Em hãy báo thầy cô để được nâng cấp lên VIP; khi thầy cô nâng cấp, mục này tự mở khóa, không cần tải lại.</p>"}`;
@@ -2194,12 +2209,19 @@ $("cats").onclick=e=>{const b=e.target.closest("[data-cat]");if(!b)return;const 
 $("libFilter").onclick=e=>{const b=e.target.closest("[data-lf]");if(b){libF=b.dataset.lf;drawVip();$("libFilter").querySelector(`[data-lf="${libF}"]`).focus()}};
 $("libList").onclick=e=>{const b=e.target.closest("button[data-st]");if(!b)return;
  if(b.dataset.st==="doing"&&exam&&!exam.done){openExam();return}
+ if(b.dataset.need){needVip(b.dataset.vip);return}
  if(b.dataset.vip)startVip(b.dataset.vip)};
+/* Bấm vào đề VIP khi chưa đủ quyền: mời đăng nhập hoặc mời mua gói */
+function needVip(id){
+ const v=vipList[id]||{},f=fmtOf(v),t=`“${v.title||"Đề này"}” là đề VIP.`,k=SC[scOf(f)];
+ if(!acc.uid)return ask("Đăng nhập để vào đề VIP",`${t} Em đăng nhập bằng Google, sau đó nâng cấp VIP ${k} để làm bài. Nếu đang mở link trong Zalo hoặc Facebook, em chọn “Mở bằng trình duyệt” rồi đăng nhập.`,"Đăng nhập bằng Google",signIn);
+ const n=libItems("vip",f).length;
+ if(!planKeys().length)return ask("Đề dành cho tài khoản VIP",`${t} Em hãy báo thầy cô để được mở VIP ${k}.`,"Đã hiểu",()=>{});
+ ask("Đề dành cho tài khoản VIP",`${t} Nâng cấp VIP ${k} hoặc VIP Tổng hợp để mở ${n} đề VIP ${FMT[f]} cùng phần thi thử trực tuyến.${hasPro()?" Hạn của gói đang dùng vẫn giữ nguyên.":""}`,"★ Xem gói VIP",()=>go("pay"))}
 
 /* ===== Quản trị ===== */
 async function loadUsers(){if(userDir)return userDir;const out={};try{const s=await acc.db.collection("users").get();s.docs.forEach(d=>out[d.id]=d.data())}catch(e){}userDir=out;return out}
 const uLabel=u=>u?((u.name||"Người dùng")+(u.email?" ("+u.email+")":"")):"Người dùng";
-async function names(ids){const out={};if(!acc.db||!ids.length)return out;const U=await loadUsers();ids.forEach(id=>out[id]=uLabel(U[id]));return out}
 function uRow(id,name){const d=document.createElement("div");d.className="urow";
  const on=proIds.includes(id),me=id===acc.uid&&acc.admin;
  const s=document.createElement("span");s.textContent=name+" ";const tg=document.createElement("span");const r=me?"admin":on?"vip":"std";tg.className="role "+r;const o=proSc(proInfo[id]),has=on?(o.hk!==undefined&&o.tn!==undefined?"all":Object.keys(o)[0]):"std";tg.textContent=r==="vip"?scName(Object.keys(o)):ROLE[r];s.appendChild(tg);d.appendChild(s);
@@ -2208,12 +2230,24 @@ function uRow(id,name){const d=document.createElement("div");d.className="urow";
  const g=document.createElement("span");g.className="seg";g.setAttribute("role","group");g.setAttribute("aria-label","Loại tài khoản của "+name);
  [["std","Thông thường"],["hk","★ Học kỳ"],["tn","★ Tốt nghiệp"],["all","★ Tổng hợp"]].map(x=>[...x,x[0]===has]).forEach(([k,l,p])=>{const b=document.createElement("button");b.textContent=l;b.className=k==="std"?"":"v";b.setAttribute("aria-pressed",p);b.dataset.pid=id;b.dataset.to=k;g.appendChild(b)});
  SK.forEach(k=>{if(o[k]!==undefined)d.appendChild(untilBox(id,k))});d.appendChild(g);return d}
+/* Danh sách tài khoản: hai khung cuộn (thường, VIP); mỗi khung vẽ trước 40 dòng, cuộn tới cuối thì vẽ thêm */
+const UB={uRes:{L:[],n:40},proList:{L:[],n:40}};
+function fillBox(id){const b=$(id),o=UB[id];while(b.children.length<Math.min(o.n,o.L.length)){const h=o.L[b.children.length];b.appendChild(uRow(h.id,h.name))}}
+Object.keys(UB).forEach(id=>$(id).addEventListener("scroll",()=>{const b=$(id),o=UB[id];if(o.n<o.L.length&&b.scrollTop+b.clientHeight>b.scrollHeight-200){o.n+=40;fillBox(id)}}));
+let userMiss="";
 async function drawUsers(q){
- const box=$("uRes");if(!acc.db||!acc.admin)return;
- const U=await loadUsers(),k=(q||"").trim().toLowerCase();
- const hits=Object.entries(U).map(([id,u])=>({id,name:uLabel(u)})).filter(h=>!k||h.name.toLowerCase().includes(k)).sort((x,y)=>x.name.localeCompare(y.name,"vi"));
- box.innerHTML="";if(!hits.length){box.innerHTML=`<p class="small" style="margin-top:8px">Không tìm thấy ai. Học sinh cần mở app và đăng nhập bằng Google ít nhất một lần thì mới hiện ở đây.</p>`;return}
- hits.slice(0,30).forEach(h=>{if(h&&h.id)box.appendChild(uRow(h.id,h.name||"Người dùng"))});
+ if(!acc.db||!acc.admin)return;
+ /* VIP mới duyệt mà chưa có trong danh bạ đã tải thì tải lại một lần */
+ const miss=userDir?proIds.filter(id=>!userDir[id]).join():"";if(miss&&miss!==userMiss){userMiss=miss;userDir=null}
+ const U=await loadUsers(),k=(q||"").trim().toLowerCase(),ADM=(window.ADMIN_EMAILS||[]).map(x=>String(x).trim().toLowerCase());
+ const isAd=id=>id===acc.uid||!!(U[id]&&ADM.includes(String(U[id].email||"").toLowerCase())),all=[...new Set([...Object.keys(U),...proIds])].map(id=>({id,name:uLabel(U[id])})).sort((x,y)=>x.name.localeCompare(y.name,"vi"));
+ $("admList").textContent="Quản trị: "+(all.filter(h=>isAd(h.id)).map(h=>h.name).join(", ")||acc.email);
+ const S=all.filter(h=>!isAd(h.id)),hit=h=>!k||h.name.toLowerCase().includes(k);
+ [["uRes","stdN",false,"Chưa có tài khoản thông thường nào. Học sinh đăng nhập bằng Google ít nhất một lần thì mới hiện ở đây."],["proList","vipN",true,"Chưa có tài khoản VIP nào."]].forEach(([id,nId,vip,none])=>{
+  const G=S.filter(h=>proIds.includes(h.id)===vip),L=G.filter(hit),b=$(id),top=b.scrollTop;
+  if(UB[id].q!==k){UB[id].q=k;UB[id].n=40}
+  UB[id].L=L;$(nId).textContent=k?`(${L.length}/${G.length} tài khoản)`:`(${G.length} tài khoản)`;b.innerHTML="";
+  if(L.length){fillBox(id);b.scrollTop=top}else b.innerHTML=`<p class="small">${G.length?"Không có tài khoản nào khớp ô tìm kiếm.":none}</p>`});
 }
 function drawPosted(){
  const va=$("vipAdminList");va.innerHTML="";drawAdFilter();
@@ -2223,9 +2257,7 @@ function drawPosted(){
 }
 async function drawAdmin(){
  if(!acc.admin)return;
- const pl=$("proList"),nm=await names(proIds);pl.innerHTML="";
- $("vipN").textContent=`(${proIds.length})`;if(!proIds.length)pl.innerHTML=`<p class="small" style="margin-top:8px">Chưa có tài khoản VIP nào.</p>`;
- proIds.forEach(id=>pl.appendChild(uRow(id,nm[id])));
+ await drawUsers($("uq").value);
  const ns=vipExams.reduce((t,v)=>t+(v.questions||[]).length,0);
  $("dataStats").innerHTML=[[BASE.length,"câu mẫu cài sẵn"],[extra.questions.filter(q=>!BID.has(q.id)).length,"câu thầy cô thêm"],[vipExams.length,"đề thi"],[ns,"câu trong các đề"]].map(([n,l])=>`<span><b>${n}</b>${l}</span>`).join("");
  const lm=$("bMigrate");lm.hidden=!localExtra.questions.length;lm.textContent=`Chuyển ${localExtra.questions.length} câu đang lưu trên trình duyệt này lên app`;
