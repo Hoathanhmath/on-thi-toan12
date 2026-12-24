@@ -31,7 +31,7 @@ const doc=p=>({id:p.split("/").pop(),path:p,
  update:async v=>{if(!(p in S.d))throw new Error("Không có dữ liệu");S.d[p]=clone(merge(S.d[p],v));fire()},
  delete:async()=>{delete S.d[p];fire()},
  onSnapshot:cb=>watch(()=>snap(p),cb)});
-const query=(c,F=[],ord,lim)=>{const get=()=>{let L=Object.keys(S.d).filter(p=>p.startsWith(c+"/")&&p.slice(c.length+1).indexOf("/")<0).map(snap).filter(s=>F.every(([k,v])=>s.data()[k]===v));
+const query=(c,F=[],ord,lim)=>{const get=()=>{let L=Object.keys(S.d).filter(p=>p.startsWith(c+"/")&&p.slice(c.length+1).indexOf("/")<0).map(snap).filter(s=>F.every(([k,v])=>s.data()[k]===v)&&(!ord||s.data()[ord[0]]!==undefined));
   if(ord){const g=s=>{const x=s.data()[ord[0]];return x&&x.toMillis?x.toMillis():x};L.sort((a,b)=>(g(a)-g(b))*(ord[1]==="desc"?-1:1))}if(lim)L=L.slice(0,lim);return {docs:L,metadata:{fromCache:false}}};
  return {doc:id=>doc(c+"/"+(id||"d"+Date.now()+Math.random().toString(36).slice(2,8))),where:(k,_,v)=>query(c,F.concat([[k,v]]),ord,lim),orderBy:(k,d)=>query(c,F,[k,d],lim),limit:n=>query(c,F,ord,n),get:async()=>get(),onSnapshot:cb=>watch(get,cb)}};
 const tx=()=>{const W=[];return {get:r=>r.get(),set:(r,v,o)=>W.push(()=>r.set(v,o)),update:(r,v)=>W.push(()=>r.update(v)),delete:r=>W.push(()=>r.delete()),run:async()=>{for(const w of W)await w()}}};

@@ -501,11 +501,15 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
     </div>
     <p class="small" style="margin:14px 0 10px">Chọn loại tài khoản cho từng em, hoặc bấm Bài làm để xem các bài em đã nộp. Đổi loại thì em đó tự chuyển sang nhóm tương ứng.</p>
     <input id="uq" type="search" placeholder="Tìm học sinh theo tên hoặc email" autocomplete="off" aria-label="Tìm học sinh">
+    <p class="msg" id="accMsg" role="status"></p>
     <p class="small" id="admList" style="margin-top:10px"></p>
     <h4 class="ugh"><span class="role std">Thông thường</span> <span class="small" id="stdN"></span></h4>
     <div id="uRes" class="ubox" tabindex="0" role="region" aria-label="Tài khoản thông thường"></div>
     <h4 class="ugh"><span class="role vip">★ VIP</span> <span class="small" id="vipN"></span></h4>
     <div id="proList" class="ubox" tabindex="0" role="region" aria-label="Tài khoản VIP"></div>
+    <h4 class="ugh">Các lần đổi loại tài khoản <span class="small" id="chgN"></span></h4>
+    <p class="small">Bấm nhầm thì bấm Hoàn tác: em đó trở về đúng loại và đúng hạn trước khi đổi. Các lần duyệt thanh toán nằm ở Lịch sử thu, mục Thanh toán VIP.</p>
+    <div id="chgList" class="ubox" style="max-height:300px" tabindex="0" role="region" aria-label="Các lần đổi loại tài khoản"></div>
    </div>
  <div class="card" id="stuCard" style="margin-top:24px" hidden>
   <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3>Bài làm của <span id="stuName"></span></h3><button class="btn alt" id="stuClose">Đóng</button></div>
@@ -624,7 +628,7 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
  <p class="small fcopy">© <span id="fYear"></span> Ôn thi Toán 12</p>
 </div></footer>
 
-<dialog id="dlg"><h3 id="dTitle"></h3><p id="dBody" style="margin-top:10px"></p><div class="row"><button class="btn alt" id="dNo">Quay lại</button><button class="btn acc" id="dYes">Đồng ý</button></div></dialog>
+<dialog id="dlg"><h3 id="dTitle"></h3><p id="dBody" style="margin-top:10px;white-space:pre-line"></p><div class="row"><button class="btn alt" id="dNo">Quay lại</button><button class="btn acc" id="dYes">Đồng ý</button></div></dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
@@ -749,13 +753,14 @@ function initAccount(){
  acc.auth.onAuthStateChanged(u=>{
   subs.forEach(f=>f());subs=[];userDir=null;if(stu||exam&&exam.view){stu=null;drawStu();if(exam&&exam.view)go("home")}
   acc.user=u;acc.uid=u?u.uid:null;acc.email=u&&u.email?u.email.toLowerCase():"";acc.name=u?(u.displayName||u.email||""):"";
-  acc.admin=!!(u&&u.emailVerified&&ADM.includes(acc.email));acc.pro=false;acc.sc={};proIds=[];proInfo={};myPro=null;watchPayUser();
+  acc.admin=!!(u&&u.emailVerified&&ADM.includes(acc.email));acc.pro=false;acc.sc={};proIds=[];proInfo={};accLog=[];$("accMsg").textContent="";myPro=null;watchPayUser();
   acc.ready=true;acc.canSave=!!u;refresh();subscribeVip();
   if(!u){upgradeHist();return}
   acc.db.doc("users/"+u.uid).set({name:acc.name,email:acc.email,last:Date.now()},{merge:true}).catch(()=>{});
   subs.push(acc.db.doc("pro/"+u.uid).onSnapshot(s=>{myPro=s.exists?s.data():null;evalPro()},()=>{}));
   pullState();countVisit();
   if(acc.admin)subs.push(acc.db.collection("pro").onSnapshot(s=>{proInfo={};s.docs.forEach(d=>proInfo[d.id]=d.data());evalPros();if(cur==="admin")drawAdmin()},()=>{}));
+  if(acc.admin)subs.push(acc.db.doc("payments/nhat-ky").onSnapshot(s=>{accLog=s.exists&&s.data().log||[];if(cur==="admin")drawAccLog()},()=>{}));
  });
 }
 let proIds=[],userDir=null;
@@ -2115,10 +2120,38 @@ $("pySave").onclick=async()=>{
  catch(e){M.textContent=e.code==="permission-denied"?"Chưa lưu được: thầy cần dán Quy tắc bảo mật mới vào Firebase trước.":"Lưu không được: "+(e.message||e)}
  $("pySave").disabled=false};
 /* Hạn VIP trong danh sách tài khoản */
-const saveSc=(id,o)=>acc.db.doc("pro/"+id).set({pro:true,at:Date.now(),sc:Object.fromEntries(Object.entries(o).map(([k,t])=>[k,t?firebase.firestore.Timestamp.fromMillis(t):null]))});
+const scDoc=o=>Object.keys(o).length?{pro:true,at:Date.now(),sc:Object.fromEntries(Object.entries(o).map(([k,t])=>[k,t?firebase.firestore.Timestamp.fromMillis(t):null]))}:null;
+/* Đổi loại hoặc hạn của một tài khoản. Nhật ký ở payments/nhat-ky (chỉ Quản trị đọc được), giữ 100 lần gần nhất, mỗi lần kèm bản ghi trước và sau để hoàn tác.
+   Tài liệu này không có trường "at" nên không lẫn vào Lịch sử thu. */
+let accLog=[];
+const accKey=d=>JSON.stringify(SK.map(k=>{const v=proAll(d)[k];return v===undefined?null:v}));
+const accName=d=>{const K=Object.keys(proSc(d));return K.length?scName(K).replace("★ ",""):"Thông thường"};
+const accFull=d=>{const o=proSc(d);return accName(d)+(Object.keys(o).length?` (${scEnds(o)})`:"")};
+const userOf=id=>{const u=(userDir||{})[id]||{};return {name:String(u.name||"Người dùng"),email:String(u.email||"")}};
+const who=x=>x.name+(x.email?` (${x.email})`:"");
+async function changeAcc(id,next,seen,undo){
+ const db=acc.db,pR=db.doc("pro/"+id),lR=db.doc("payments/nhat-ky"),w=undo||userOf(id);
+ await db.runTransaction(async t=>{const p=await t.get(pR),l=await t.get(lR),old=p.exists?p.data():null;
+  if(accKey(old)!==accKey(seen))throw new Error("Tài khoản này vừa được đổi ở nơi khác, thầy xem lại rồi bấm lần nữa.");
+  const e={id,name:w.name,email:w.email,at:Date.now(),from:old,to:next};if(undo)e.undo=true;
+  if(next)t.set(pR,next);else t.delete(pR);
+  t.set(lR,{log:[e].concat(l.exists&&l.data().log||[]).slice(0,100)})});
+ accSay(`${undo?"Đã hoàn tác":"Đã đổi"}: ${who(w)} từ ${accFull(seen)} sang ${accFull(next)}.`)}
+function accSay(t,bad){$("accMsg").className="msg "+(bad?"bad":"ok");$("accMsg").textContent=t}
+/* Hỏi lại trước khi đổi loại, ghi rõ ai, từ loại nào sang loại nào, mất quyền gì */
+function askAcc(id,to){
+ const seen=proInfo[id]||null,o=proSc(seen),n={};(PSC[to]||[]).forEach(k=>n[k]=o[k]!==undefined?o[k]:Date.now()+30*DAY);
+ const next=scDoc(n),u=userOf(id),lost=Object.fromEntries(Object.entries(o).filter(([k])=>n[k]===undefined));
+ ask("Đổi loại tài khoản?",`Tài khoản: ${who(u)}\nĐang là: ${accFull(seen)}\nĐổi thành: ${accFull(next)}${Object.keys(lost).length?`\n\nEm này sẽ mất quyền làm ${scEnds(lost)}.`:""}`,next?"Đổi sang "+accName(next):"Hạ về Thông thường",()=>changeAcc(id,next,seen).catch(e=>accSay("Chưa đổi được: "+(e.message||e),1)))}
+function drawAccLog(){
+ const seen=new Set();$("chgN").textContent=accLog.length?`(${accLog.length}${accLog.length>=100?" lần gần nhất":" lần"})`:"";
+ $("chgList").innerHTML=accLog.length?accLog.map((x,i)=>{const last=!seen.has(x.id);seen.add(x.id);const can=last&&accKey(x.to)===accKey(proInfo[x.id]||null);
+  return `<div class="urow"><span><b>${esc(x.name)}</b>${x.email?` (${esc(x.email)})`:""}<br>${esc(accFull(x.from))} → <b>${esc(accFull(x.to))}</b><br><span class="small">${dmyh(x.at)}${x.undo?" · hoàn tác":""}</span></span>${can?`<button class="btn alt" data-chg="${i}" aria-label="Hoàn tác lần đổi của ${esc(x.name)}">Hoàn tác</button>`:""}</div>`}).join(""):`<p class="small">Chưa có lần đổi nào.</p>`}
+$("chgList").onclick=e=>{const b=e.target.closest("[data-chg]"),x=b&&accLog[+b.dataset.chg];if(!x)return;
+ ask("Hoàn tác lần đổi này?",`Tài khoản: ${who(x)}\nĐang là: ${accFull(x.to)}\nTrở về: ${accFull(x.from)}`,"Hoàn tác",()=>changeAcc(x.id,x.from,x.to,x).catch(er=>accSay("Chưa hoàn tác được: "+(er.message||er),1)))};
 function untilBox(id,k){const o=proSc(proInfo[id]),l=document.createElement("label");l.className="small";l.style.cssText="display:flex;gap:6px;align-items:center";l.textContent=`${SC[k]} đến hết `;
  const i=document.createElement("input");i.type="date";i.dataset.end=k;i.value=o[k]?isoDay(o[k]):"";i.title="Để trống là không thời hạn";i.setAttribute("aria-label",SC[k]+" đến hết ngày");l.appendChild(i);dateBox(i);const m=document.createElement("span");m.textContent=i.value?"":"(không thời hạn)";l.appendChild(m);
- i.onchange=async()=>{const t=endDay(i.value);if(i.value&&t<Date.now()){m.textContent="ngày đã qua";return}try{await saveSc(id,Object.assign(proSc(proInfo[id]),{[k]:t}));m.textContent=t?"đã lưu":"(không thời hạn)"}catch(e){m.textContent="Lỗi, thử lại"}};
+ i.onchange=async()=>{const t=endDay(i.value);if(i.value&&t<Date.now()){m.textContent="ngày đã qua";return}const seen=proInfo[id]||null;try{await changeAcc(id,scDoc(Object.assign(proSc(seen),{[k]:t})),seen);m.textContent=t?"đã lưu":"(không thời hạn)"}catch(e){m.textContent="Lỗi, thử lại"}};
  return l}
 /* ===== Nhập gói nhiều đề (.json): {format:"toan12-goi-de",exams:[{id,title,fmt:"tn"|"hk1"|"hk2",tier,desc,minutes,groups,questions}]} ===== */
 let pack=null;
@@ -2288,7 +2321,7 @@ function drawPosted(){
 }
 async function drawAdmin(){
  if(!acc.admin)return;
- await drawUsers($("uq").value);
+ await drawUsers($("uq").value);drawAccLog();
  const ns=vipExams.reduce((t,v)=>t+(v.questions||[]).length,0);
  $("dataStats").innerHTML=[[BASE.length,"câu mẫu cài sẵn"],[extra.questions.filter(q=>!BID.has(q.id)).length,"câu thầy cô thêm"],[vipExams.length,"đề thi"],[ns,"câu trong các đề"]].map(([n,l])=>`<span><b>${n}</b>${l}</span>`).join("");
  const lm=$("bMigrate");lm.hidden=!localExtra.questions.length;lm.textContent=`Chuyển ${localExtra.questions.length} câu đang lưu trên trình duyệt này lên app`;
@@ -2300,10 +2333,7 @@ $("uq").addEventListener("focus",()=>{userDir=null;drawUsers($("uq").value)});
 $("uq").addEventListener("input",()=>{clearTimeout(uqT);uqT=setTimeout(()=>drawUsers($("uq").value),250)});
 $("v-admin").addEventListener("click",async e=>{
  const p=e.target.closest("[data-pid]");
- if(p&&acc.db){p.disabled=true;const id=p.dataset.pid;
-  if(p.getAttribute("aria-pressed")==="true"){p.disabled=false;return}
-  try{if(p.dataset.to==="std")await acc.db.doc("pro/"+id).delete();else{const o=proSc(proInfo[id]),n={};PSC[p.dataset.to].forEach(k=>n[k]=o[k]!==undefined?o[k]:Date.now()+30*DAY);await saveSc(id,n)}}catch(err){p.textContent="Lỗi, thử lại"}
-  p.disabled=false;drawUsers($("uq").value);return}
+ if(p&&acc.db){if(p.getAttribute("aria-pressed")!=="true")askAcc(p.dataset.pid,p.dataset.to);return}
  const v=e.target.closest("[data-vdel]");
  if(v&&acc.db){const id=v.dataset.vdel;ask("Xóa đề này?","Học sinh sẽ không còn thấy đề này. Kết quả các em đã làm vẫn giữ trong lịch sử.","Xóa đề",()=>acc.db.doc("vip/"+id).delete().catch(()=>{}))}
 });
