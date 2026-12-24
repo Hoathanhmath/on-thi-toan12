@@ -345,7 +345,7 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
 <main id="v-practice" class="view">
  <section class="band"><div class="wrap">
   <h2>Luyện tập theo chủ đề</h2>
-  <p class="small" style="margin-top:6px">Chọn chủ đề và dạng câu. Làm từng câu, bấm Kiểm tra để biết đúng sai và xem lời giải ngay.</p>
+  <p class="small" style="margin-top:6px">Chọn chủ đề và dạng câu. Câu hỏi lấy từ các đề mẫu. Làm từng câu, bấm Kiểm tra để biết đúng sai và xem lời giải ngay.</p>
   <div class="filters" id="fTopic"></div>
   <div class="filters" id="fType"></div>
   <div class="pbar"><span id="pInfo"></span><span id="pScore" style="color:var(--brand)"></span></div>
@@ -667,13 +667,14 @@ const K={hist:"onthi12.history",extra:"onthi12.extra",exam:"onthi12.exam",date:"
 const SYNC=[K.hist,K.prac,K.miss,K.date];
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(SYNC.includes(k)){localStorage.setItem(K.at,JSON.stringify(Date.now()));queueSync()}}catch(e){}};
+let pracC=null;/* kho câu Luyện tập, xem pracPool() */
 let localExtra=load(K.extra,{groups:{},questions:[]});
 let extra=localExtra,bankLive=false;
 /* Câu cài sẵn đã được Quản trị sửa (bank/<id> trùng mã) thay cho bản gốc */
 const BID=new Set(BASE.map(q=>q.id));let allC=null,allE=null;
 const allQ=()=>{if(allE!==extra.questions||!allC){allE=extra.questions;const o=new Map(allE.map(q=>[q.id,q]));allC=BASE.map(q=>o.get(q.id)||q).concat(allE.filter(q=>!BID.has(q.id)))}return allC};
 const baseSame=q=>BASE.some(b=>b.id===q.id&&b.topic===q.topic&&qSig(b).k===qSig(q).k&&qSig(b).a===qSig(q).a&&normText(b.sol)===normText(q.sol));
-const allG=()=>Object.assign({},GROUPS,extra.groups,(exam&&exam.groups)||{});
+const allG=()=>Object.assign({},GROUPS,extra.groups,pracC?pracC.G:null,(exam&&exam.groups)||{});
 /* Bài cũ mở từ lịch sử dùng câu hỏi lưu kèm bài, kể cả khi thầy đã sửa hoặc xóa câu trong ngân hàng */
 const byId=id=>(exam&&exam.past&&exam.qs.find(q=>q.id===id))||allQ().find(q=>q.id===id)||((exam&&exam.qs)||[]).find(q=>q.id===id);
 
@@ -734,7 +735,7 @@ function subscribeVip(){
  const C=acc.db.collection("vip"),full=hasPro("hk1")&&hasPro("tn"),free=C.where("tier","==","free");
  // Quy tắc bảo mật chỉ cho đọc đúng loại đề của gói, nên mỗi loại là một truy vấn riêng
  const Q=full?[C]:hasPro("hk1")?[free,C.where("fmt","==","hk1"),C.where("fmt","==","hk2")]:hasPro("tn")?[free,C.where("fmt","==","tn")]:[free],got=Q.map(()=>[]);
- const redraw=()=>{if(cur==="vip")drawVip();if(cur==="bank")drawBank();if(cur==="matrix")drawMatrix();if(cur==="admin")drawAdmin();syncVipList()};
+ const redraw=()=>{if(cur==="vip")drawVip();if(cur==="bank")drawBank();if(cur==="matrix")drawMatrix();if(cur==="admin")drawAdmin();if(cur==="practice")drawPractice();if(cur==="home")drawHome();syncVipList()};
  const U=Q.map((q,i)=>q.onSnapshot(s=>{vipErr="";vipFull=full&&!s.metadata.fromCache;got[i]=s.docs.map(d=>Object.assign({id:d.id},d.data()));vipExams=[...new Map(got.flat().map(v=>[v.id,v])).values()];redraw()},e=>{vipErr="Không tải được danh sách đề lúc này.";if(cur==="vip")drawVip()}));
  vipUnsub=()=>U.forEach(f=>f());
 }
@@ -817,7 +818,7 @@ function score(q,a,R){
  if(q.type==="tuluan"){const m=q.key.reduce((x,y)=>x+y,0),g=q.key.reduce((x,k,i)=>x+(a.s&&a.s[i]?k:0),0);return m?g/m*P:0}
  const n=hits(q,a);return R.ds==="deu"?n*P/4:[0,.1,.25,.5,1][n]*P;
 }
-/* Luyện tập từng câu: câu cài sẵn của đề học kỳ chấm Đúng/Sai theo cách của đề học kỳ */
+/* Luyện tập từng câu: câu của đề học kỳ chấm Đúng/Sai theo cách của đề học kỳ */
 const pracR=q=>FMT[q.set]&&q.set!=="tn"?Object.assign({},RULE_TN,{ds:rule(q.set).ds}):RULE_TN;
 const full=(q,a,R)=>score(q,a,R)>=ptsOf(q,R)-1e-9;
 /* Câu trả lời đúng hoàn toàn, dùng khi xem trước lời giải */
@@ -903,7 +904,7 @@ function drawHome(){
  const F=H;
  const best=F.length?Math.max(...F.map(h=>h.score)):0, avg=F.length?F.reduce((s,h)=>s+h.score,0)/F.length:0;
  const P=load(K.prac,{});const pDone=Object.values(P).reduce((s,t)=>s+t.n,0);
- const miss=Object.keys(load(K.miss,{})).filter(id=>allQ().some(q=>q.id===id)).length;
+ const miss=missN();
  $("stats").innerHTML=[[H.length,"bài thi đã nộp"],[F.length?fmtNum(avg):"–","điểm trung bình (thang 10)"],[F.length?fmtNum(best):"–","điểm cao nhất"],[pDone,"câu đã luyện theo chủ đề"],[miss,"câu trong sổ lỗi sai"]]
   .map(([v,l])=>`<div class="stat"><b>${v}</b><span class="small">${l}</span></div>`).join("");
  const T={};TOPICS.forEach(t=>T[t]={g:0,m:0});
@@ -1113,7 +1114,7 @@ function finish(){
  clearInterval(tick);exam.done=true;exam.hid=Date.now();const r=exam.result=grade();
  const H=load(K.hist,[]);H.push({hid:exam.hid,date:dmy(Date.now()),score:r.score,max:10,title:exam.title||"Đề thi thử Toán 12",key:exam.key||"",fmt:exam.fmt||"tn",mins:r.mins,topics:r.topics,dv:1});save(K.hist,H.slice(-60));
  H.slice(0,-60).forEach(h=>{try{localStorage.removeItem(BAI+h.hid)}catch(e){}if(h.c&&acc.db&&acc.uid)baiRef(h.hid).delete().catch(()=>{})});archive();
- const M=load(K.miss,{});exam.ids.forEach(id=>{const q=byId(id);if(/^(vip|mx):/.test(id)||q.type==="tuluan")return;if(!full(q,exam.ans[id],exam.rule))M[id]=1;else delete M[id]});save(K.miss,M);
+ const M=load(K.miss,{}),PP=pracPool();exam.ids.forEach(id=>{const q=byId(id),m=PP.same.get(id)||id;if(!PP.M.has(m)||q.type==="tuluan")return;if(!full(q,exam.ans[id],exam.rule))M[m]=1;else delete M[m]});save(K.miss,M);
  exam.i=0;keep();showResult();
 }
 /* Em tự chấm phần tự luận sau khi nộp: cập nhật điểm và lịch sử */
@@ -1135,32 +1136,43 @@ function drawScore(){
 $("bReview").onclick=()=>{go("exam");drawExam()};
 
 /* ===== Luyện tập ===== */
+/* Kho câu luyện tập: câu cài sẵn, câu thầy cô thêm và câu của các đề mẫu đang hiện. Không bao giờ lấy câu từ đề VIP, kể cả khi tài khoản đang xem có quyền VIP.
+   Câu của đề mẫu mang mã vip:<đề>:<câu> như khi thi; câu trùng nội dung chỉ giữ một, same = mã bị trùng → mã được giữ */
+function pracPool(){
+ const A=allQ();if(pracC&&pracC.A===A&&pracC.E===vipExams)return pracC;
+ const M=new Map(),G={},K1=new Map(),same=new Map(),add=q=>{const k=q.type+"|"+qSig(q).k+"|"+(q.group||""),f=K1.get(k);if(f){same.set(q.id,f);return}K1.set(k,q.id);M.set(q.id,q)};
+ A.forEach(add);
+ sortExams(vipExams.filter(v=>v.tier==="free"&&!v.hidden&&!v.kho)).forEach(v=>(Array.isArray(v.questions)?v.questions:[]).forEach(q=>{if(validQ(q))return;
+  const c=Object.assign({},q,{id:"vip:"+v.id+":"+q.id,set:fmtOf(v),from:String(v.title||"Đề mẫu")});if(q.group){c.group="vip:"+v.id+":"+q.group;G[c.group]=(v.groups||{})[q.group]||""}add(c)}));
+ return pracC={A,E:vipExams,M,G,same}}
+const missN=()=>{const P=pracPool().M;return Object.keys(load(K.miss,{})).filter(id=>P.has(id)).length};
 let pr={topic:"Tất cả",type:"all",list:[],i:0,ans:{},chk:{}};
 function drawPractice(){
- const nm=Object.keys(load(K.miss,{})).filter(id=>allQ().some(q=>q.id===id)).length;
+ const nm=missN();
  $("fTopic").innerHTML=["Tất cả","Sổ lỗi sai",...TOPICS].map(t=>`<button class="chip" data-t="${esc(t)}" aria-pressed="${pr.topic===t}">${esc(t)}${t==="Sổ lỗi sai"?` (${nm})`:""}</button>`).join("");
  $("fType").innerHTML=[["all","Mọi dạng câu"],...Object.entries(TYPES)].map(([k,v])=>`<button class="chip" data-y="${k}" aria-pressed="${pr.type===k}">${v}</button>`).join("");
- if(!pr.list.length)newPractice();else drawPQ();
+ if(!pr.list.length||pr.pool!==pracPool()&&!Object.keys(pr.ans).length&&!Object.keys(pr.chk).length)newPractice();else drawPQ();
 }
 function newPractice(){
  const M=load(K.miss,{});
- pr.list=shuffle(allQ().filter(q=>(pr.topic==="Tất cả"||q.topic===pr.topic||(pr.topic==="Sổ lỗi sai"&&M[q.id]))&&(pr.type==="all"||q.type===pr.type)).map(q=>q.id));pr.i=0;pr.ans={};pr.chk={};drawPQ();
+ pr.pool=pracPool();pr.list=shuffle([...pr.pool.M.values()].filter(q=>(pr.topic==="Tất cả"||q.topic===pr.topic||(pr.topic==="Sổ lỗi sai"&&M[q.id]))&&(pr.type==="all"||q.type===pr.type)).map(q=>q.id));pr.i=0;pr.ans={};pr.chk={};drawPQ();
 }
 function drawPQ(){
  const box=$("pbox");
- if(!pr.list.length){box.innerHTML=pr.topic==="Sổ lỗi sai"?`<p>Sổ lỗi sai đang trống. Câu nào em làm chưa đúng trong bài thi hoặc khi luyện tập sẽ tự vào đây, và tự ra khỏi sổ khi em làm lại đúng hoàn toàn.</p>`:`<p>Chưa có câu hỏi nào cho lựa chọn này. Thầy cô có thể nhập thêm ở mục Ngân hàng câu hỏi.</p>`;$("pInfo").textContent="";$("pScore").textContent="";["pPrev","pNext","pCheck"].forEach(i=>$(i).disabled=true);return}
- const q=byId(pr.list[pr.i]),chk=!!pr.chk[q.id];
+ if(!pr.list.length){box.innerHTML=pr.topic==="Sổ lỗi sai"?`<p>Sổ lỗi sai đang trống. Câu nào em làm chưa đúng trong bài thi hoặc khi luyện tập sẽ tự vào đây, và tự ra khỏi sổ khi em làm lại đúng hoàn toàn.</p>`:`<p>Chưa có câu hỏi nào cho lựa chọn này. Em chọn chủ đề hoặc dạng câu khác nhé.</p>`;$("pInfo").textContent="";$("pScore").textContent="";["pPrev","pNext","pCheck"].forEach(i=>$(i).disabled=true);return}
+ const PM=pracPool().M;if(pr.list.some(id=>!PM.has(id))){newPractice();return}/* đề mẫu vừa bị ẩn hoặc xóa */
+ const q=PM.get(pr.list[pr.i]),chk=!!pr.chk[q.id];
  box.innerHTML=qHTML(q,pr.ans[q.id],{label:"Câu "+(pr.i+1),reveal:chk,rule:pracR(q)});math(box);
  bindQ(box,q,()=>pr.ans[q.id],(v,quiet)=>{pr.ans[q.id]=v;if(!quiet)drawPQ()},()=>chk);
- $("pInfo").textContent=`Câu ${pr.i+1}/${pr.list.length}`;
- const c=Object.keys(pr.chk),g=c.reduce((s,id)=>s+score(byId(id),pr.ans[id],pracR(byId(id))),0),gm=c.reduce((s,id)=>s+ptsOf(byId(id)),0);
+ $("pInfo").textContent=`Câu ${pr.i+1}/${pr.list.length}${q.from?" · "+q.from:""}`;
+ const c=Object.keys(pr.chk),g=c.reduce((s,id)=>s+score(PM.get(id),pr.ans[id],pracR(PM.get(id))),0),gm=c.reduce((s,id)=>s+ptsOf(PM.get(id)),0);
  $("pScore").textContent=c.length?`Đã kiểm tra ${c.length} câu · đạt ${fmtNum(g)}/${fmtNum(gm)} điểm`:"";
  $("pPrev").disabled=pr.i===0;$("pNext").disabled=pr.i===pr.list.length-1;$("pCheck").disabled=chk;
 }
 $("fTopic").onclick=e=>{const b=e.target.closest("[data-t]");if(b){pr.topic=b.dataset.t;drawPractice();newPractice()}};
 $("fType").onclick=e=>{const b=e.target.closest("[data-y]");if(b){pr.type=b.dataset.y;drawPractice();newPractice()}};
 $("pPrev").onclick=()=>{pr.i--;drawPQ()};$("pNext").onclick=()=>{pr.i++;drawPQ()};
-$("pCheck").onclick=()=>{const q=byId(pr.list[pr.i]);if(pr.chk[q.id])return;pr.chk[q.id]=1;if(q.type==="tuluan"){drawPQ();return}
+$("pCheck").onclick=()=>{const q=pracPool().M.get(pr.list[pr.i]);if(!q||pr.chk[q.id])return;pr.chk[q.id]=1;if(q.type==="tuluan"){drawPQ();return}
  const P=load(K.prac,{}),t=P[q.topic]=P[q.topic]||{g:0,m:0,n:0};const s=score(q,pr.ans[q.id],pracR(q));t.g=r2(t.g+s);t.m=r2(t.m+ptsOf(q));t.n++;save(K.prac,P);
  const M=load(K.miss,{});if(!full(q,pr.ans[q.id]))M[q.id]=1;else delete M[q.id];save(K.miss,M);drawPQ()};
 
