@@ -591,7 +591,7 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-
   <p class="small">Dùng cho đề thi thử và các đề thuộc Học kỳ 1, Học kỳ 2. Cấu trúc đề tốt nghiệp THPT cố định theo quy định của Bộ nên không chỉnh ở đây.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn alt" id="hkA">Giống đề tốt nghiệp (12 – 4 – 6)</button><button class="btn alt" id="hkB">Có tự luận 3 điểm (Công văn 7991)</button></div>
   <div style="overflow-x:auto;margin-top:10px"><table class="ltx" id="hkTab"></table></div>
-  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;align-items:center"><label class="small">Chấm câu Đúng/Sai <select id="hkDs" style="max-width:100%;min-height:44px"><option value="bac">Theo bậc như đề tốt nghiệp (0,1 – 0,25 – 0,5 – 1)</option><option value="deu">Mỗi ý đúng được điểm bằng nhau</option></select></label><label class="small">Thời gian (phút) <input id="hkMin" type="number" min="5" max="180" style="width:80px"></label></div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;align-items:center"><label class="small">Chấm câu Đúng/Sai <select id="hkDs" style="max-width:100%;min-height:44px"><option value="deu">Mỗi ý đúng 0,25 điểm (Sở GDĐT Cần Thơ)</option><option value="bac">Theo bậc như đề tốt nghiệp (0,1 – 0,25 – 0,5 – 1)</option></select></label><label class="small">Thời gian (phút) <input id="hkMin" type="number" min="5" max="180" style="width:80px"></label></div>
   <p class="small" id="hkSum" style="margin-top:8px"></p>
   <h4 style="margin-top:18px">Lịch thi học kỳ</h4>
   <p class="small">Hiện ở trang chủ và trang Đề học kỳ, kèm số ngày còn lại. Qua ngày thi thì tự ẩn.</p>
@@ -641,10 +641,11 @@ const PARTS=[["tn","#ff5a36"],["ds","#2136d4"],["tl","#9b51e0"],["tuluan","#0aa3
 const ROMAN=["I","II","III","IV"];
 const FMT={tn:"Tốt nghiệp THPT",hk1:"Học kỳ 1",hk2:"Học kỳ 2"},FKEYS=Object.keys(FMT);
 /* Cấu trúc và cách chấm. n: số câu, p: điểm mỗi câu, ds: "bac" = 0,1/0,25/0,5/1 theo số ý đúng; "deu" = mỗi ý bằng nhau.
-   Đề tốt nghiệp: Quyết định 764/QĐ-BGDĐT. Đề học kỳ: Quản trị chỉnh được, lưu ở meta/settings.hk */
+   Đề tốt nghiệp: Quyết định 764/QĐ-BGDĐT. Đề học kỳ: mỗi ý đúng 0,25 điểm theo Sở GDĐT Cần Thơ; Quản trị chỉnh được, lưu ở meta/settings.hk */
 const RULE_TN={n:{tn:12,ds:4,tl:6,tuluan:0},p:{tn:.25,ds:1,tl:.5,tuluan:1},ds:"bac",min:90};
-const RULE_7991={n:{tn:12,ds:2,tl:4,tuluan:3},p:{tn:.25,ds:1,tl:.5,tuluan:1},ds:"bac",min:90};
-const rule=f=>{if(!f||f==="tn")return RULE_TN;const h=siteCfg.hk||{};return {n:Object.assign({},RULE_TN.n,h.n||{}),p:Object.assign({},RULE_TN.p,h.p||{}),ds:h.ds==="deu"?"deu":"bac",min:Math.max(5,Math.min(180,+h.min||90))}};
+const RULE_7991={n:{tn:12,ds:2,tl:4,tuluan:3},p:{tn:.25,ds:1,tl:.5,tuluan:1},ds:"deu",min:90};
+const RULE_HK=Object.assign({},RULE_TN,{ds:"deu"});
+const rule=f=>{if(!f||f==="tn")return RULE_TN;const h=siteCfg.hk||{};return {n:Object.assign({},RULE_TN.n,h.n||{}),p:Object.assign({},RULE_TN.p,h.p||{}),ds:h.ds==="bac"?"bac":"deu",min:Math.max(5,Math.min(180,+h.min||90))}};
 const ruleN=R=>PARTS.reduce((a,[t])=>a+(+R.n[t]||0),0),ruleP=R=>r2(PARTS.reduce((a,[t])=>a+(+R.n[t]||0)*(+R.p[t]||0),0));
 const r2=x=>Math.round((x+1e-9)*100)/100;
 const fmtOf=v=>FMT[v&&v.fmt]?v.fmt:"tn";
@@ -684,9 +685,10 @@ async function pushState(){
  syncing=false;
 }
 async function pullState(){
- try{const s=await acc.db.doc("data/users/"+acc.uid+"/state").get();
+ try{const u=acc.uid,s=await acc.db.doc("data/users/"+u+"/state").get();if(acc.uid!==u)return;
   if(s.exists){const d=s.data();if((d.at||0)>load(K.at,0)){SYNC.forEach(k=>{const v=d[k.split(".")[1]];try{if(v!=null)localStorage.setItem(k,JSON.stringify(v))}catch(e){}});try{localStorage.setItem(K.at,JSON.stringify(d.at))}catch(e){}refresh()}else if(load(K.at,0)>(d.at||0))queueSync()}
   else if(!s.metadata.fromCache&&load(K.at,0))queueSync();
+  await upgradeHist(s.exists&&(H=>(s.data().history||[]).some(h=>h&&isHk(h)&&!h.dv&&H.some(x=>x.hid===h.hid&&x.dv)))(load(K.hist,[])));
   pushBai();
  }catch(e){}
 }
@@ -749,7 +751,7 @@ function initAccount(){
   acc.user=u;acc.uid=u?u.uid:null;acc.email=u&&u.email?u.email.toLowerCase():"";acc.name=u?(u.displayName||u.email||""):"";
   acc.admin=!!(u&&u.emailVerified&&ADM.includes(acc.email));acc.pro=false;acc.sc={};proIds=[];proInfo={};myPro=null;watchPayUser();
   acc.ready=true;acc.canSave=!!u;refresh();subscribeVip();
-  if(!u)return;
+  if(!u){upgradeHist();return}
   acc.db.doc("users/"+u.uid).set({name:acc.name,email:acc.email,last:Date.now()},{merge:true}).catch(()=>{});
   subs.push(acc.db.doc("pro/"+u.uid).onSnapshot(s=>{myPro=s.exists?s.data():null;evalPro()},()=>{}));
   pullState();countVisit();
@@ -810,6 +812,8 @@ function score(q,a,R){
  if(q.type==="tuluan"){const m=q.key.reduce((x,y)=>x+y,0),g=q.key.reduce((x,k,i)=>x+(a.s&&a.s[i]?k:0),0);return m?g/m*P:0}
  const n=hits(q,a);return R.ds==="deu"?n*P/4:[0,.1,.25,.5,1][n]*P;
 }
+/* Luyện tập từng câu: câu cài sẵn của đề học kỳ chấm Đúng/Sai theo cách của đề học kỳ */
+const pracR=q=>FMT[q.set]&&q.set!=="tn"?Object.assign({},RULE_TN,{ds:rule(q.set).ds}):RULE_TN;
 const full=(q,a,R)=>score(q,a,R)>=ptsOf(q,R)-1e-9;
 /* Câu trả lời đúng hoàn toàn, dùng khi xem trước lời giải */
 const fullAns=q=>q.type==="tl"?fmtNum(q.key):q.type==="tuluan"?{d:1,s:q.key.map(()=>1)}:q.key;
@@ -904,7 +908,7 @@ function drawHome(){
   return `<div class="tbar"><span>${t}</span><span>${p==null?"–":p+"%"}</span><div class="bar"><i style="width:${p||0}%;background:${p==null?"transparent":p<50?"var(--acc)":"var(--brand)"}"></i></div></div>`}).join("");
  const HR=H.slice().reverse(),can=HR.some(h=>h.s);
  $("histNote").textContent=!can?"":"Bấm vào tên bài để xem lại toàn bộ bài làm và lời giải."+(HR.slice(0,histN).some(h=>!h.s)?" Bài không gạch chân được làm trước khi có tính năng này nên chỉ còn điểm.":"")+(acc.uid&&!acc.admin?" Thầy cô quản trị cũng xem được các bài em nộp.":"");
- $("hist").innerHTML=H.length?HR.slice(0,histN).map(h=>`<li><span>${h.s?`<button class="hlink" data-hid="${+h.hid}">${esc(h.title||"Đề thi thử")}</button>`:esc(h.title||"Đề thi thử")}<br><span class="small">${esc(dd2(h.date))} · ${esc(h.mins)} phút</span></span><b>${fmtNum(h.score)}/${h.max||10}</b></li>`).join(""):`<li><span class="small">Chưa có bài thi nào. Em vào trang Đề học kỳ hoặc Đề tốt nghiệp để chọn đề.</span></li>`;
+ $("hist").innerHTML=H.length?HR.slice(0,histN).map(h=>`<li><span>${h.s?`<button class="hlink" data-hid="${+h.hid}">${esc(h.title||"Đề thi thử")}</button>`:esc(h.title||"Đề thi thử")}<br><span class="small">${esc(dd2(h.date))} · ${esc(h.mins)} phút${h.cu?" · chấm theo cách cũ":""}</span></span><b>${fmtNum(h.score)}/${h.max||10}</b></li>`).join(""):`<li><span class="small">Chưa có bài thi nào. Em vào trang Đề học kỳ hoặc Đề tốt nghiệp để chọn đề.</span></li>`;
  $("histMore").hidden=H.length<=histN;
  $("bResume").hidden=!(exam&&!exam.done);
  const d=load(K.date,"");$("examDate").value=d;drawCD();
@@ -917,9 +921,33 @@ dateBox($("examDate"));$("examDate").addEventListener("input",()=>{save(K.date,$
 /* ===== Thi thử ===== */
 /* Bài thi đang giữ trên máy; bản hỏng hoặc thiếu câu thì bỏ */
 let exam=null,tick=null;
-function liveExam(){exam=load(K.exam,null);if(exam&&(!exam.rule||exam.done&&!exam.result||!exam.ids.every(byId)))exam=null;return exam}
+function liveExam(){exam=load(K.exam,null);if(exam&&(!exam.rule||exam.done&&!exam.result||!exam.ids.every(byId)))exam=null;if(exam&&newDs(exam))save(K.exam,exam);return exam}
 exam=load(K.exam,null);
 const keep=()=>{if(!exam.past)save(K.exam,exam)};
+
+/* ===== Đổi cách chấm câu Đúng/Sai của đề học kỳ (24/12/2026): từ bậc 0,1 – 0,25 – 0,5 – 1 sang mỗi ý đúng 0,25 điểm =====
+   dv=1: bài đã theo cách chấm mới. Trong lịch sử, cu=1: không còn bản lưu nên giữ điểm chấm theo cách cũ. */
+const isHk=o=>o.fmt==="hk1"||o.fmt==="hk2";
+function newDs(o){if(!isHk(o)||o.dv||!o.rule)return false;o.rule.ds="deu";o.dv=1;if(o.done||o.result){const Q=o.qs?new Map(o.qs.map(q=>[q.id,q])):null;o.result=grade(o,id=>Q&&Q.get(id)||byId(id))}return true}
+let dsBusy=false;
+/* Tính lại các bài học kỳ đã nộp. Khách thì ghi lặng lẽ, không đụng giờ lưu, để khi đăng nhập không đè lịch sử mới hơn trên máy chủ */
+async function upgradeHist(stale){
+ if(dsBusy)return;dsBusy=true;const u=acc.uid;let n=0;
+ const put=(hid,o)=>{const H=load(K.hist,[]),h=H.find(x=>x.hid===hid);if(!h)return;Object.assign(h,o,{dv:1});n++;try{localStorage.setItem(K.hist,JSON.stringify(H))}catch(e){}};
+ for(const h of load(K.hist,[]).filter(h=>isHk(h)&&!h.dv)){
+  let o=load(BAI+h.hid,null);const here=!!o;
+  try{
+   if(!o&&h.c){if(!u)continue;const s=await baiRef(h.hid).get();if(acc.uid!==u)break;if(s.exists)o=JSON.parse(s.data().j)}
+   else if(!o&&h.s)continue;
+   if(!o){put(h.hid,{cu:1});continue}
+   const ch=newDs(o),r=o.result,j=JSON.stringify(o);
+   if(ch){if(here)localStorage.setItem(BAI+h.hid,j);else{await baiRef(h.hid).set({at:h.hid,j});if(acc.uid!==u)break}}
+   put(h.hid,Object.assign({score:r.score,topics:r.topics},here&&ch?{c:0}:{}));
+  }catch(e){if(u&&acc.uid!==u)break}}
+ dsBusy=false;if(acc.uid!==u)return;
+ if(u&&(n||stale))save(K.hist,load(K.hist,[]));
+ if(n&&["home","vip"].includes(cur))refresh();
+}
 
 /* ===== Lưu từng bài đã nộp để xem lại từ lịch sử =====
    Trên máy: onthi12.bai.<hid>. Khi đăng nhập: data/users/<uid>/bai-<hid> = {at,j}, j là chuỗi JSON của bài.
@@ -929,7 +957,7 @@ const baiRef=h=>acc.db.doc("data/users/"+acc.uid+"/bai-"+h);
 const setHist=(hid,o)=>{const H=load(K.hist,[]),h=H.find(x=>x.hid===hid);if(h){Object.assign(h,o);save(K.hist,H)}return !!h};
 function archive(){
  const qs=exam.ids.map(byId),G=allG(),groups={};qs.forEach(q=>{if(q.group&&G[q.group]!=null)groups[q.group]=G[q.group]});
- const o={hid:exam.hid,ids:exam.ids,qs,groups,ans:exam.ans,flags:exam.flags,rule:exam.rule,title:exam.title,key:exam.key,fmt:exam.fmt,start:exam.start,dur:exam.dur,left:exam.left,result:exam.result},j=JSON.stringify(o);
+ const o={hid:exam.hid,ids:exam.ids,qs,groups,ans:exam.ans,flags:exam.flags,rule:exam.rule,dv:exam.dv,title:exam.title,key:exam.key,fmt:exam.fmt,start:exam.start,dur:exam.dur,left:exam.left,result:exam.result},j=JSON.stringify(o);
  let okk=true;try{baiRoom(j.length,exam.hid);localStorage.setItem(BAI+exam.hid,j)}catch(e){okk=false}
  setHist(exam.hid,okk?{s:1,c:0}:{s:0});clearTimeout(baiT);baiT=setTimeout(pushBai,400);
 }
@@ -951,7 +979,7 @@ async function openPast(hid,li){
  let o=load(BAI+hid,null);
  if(!o&&acc.db&&acc.uid){say("Đang mở bài…");try{const s=await baiRef(hid).get();if(s.exists)o=JSON.parse(s.data().j)}catch(e){say("Chưa mở được bài. Em kiểm tra mạng rồi bấm lại.");return}if(cur!=="home")return}
  if(!o){say(acc.uid?"Không còn bản lưu của bài này.":"Em đăng nhập để mở bài đã làm trên máy khác.");return}
- clearInterval(tick);if(exam&&!exam.done)keep();
+ newDs(o);clearInterval(tick);if(exam&&!exam.done)keep();
  exam=Object.assign(o,{past:true,done:true,i:0,flags:o.flags||{}});showResult();
 }
 /* ----- Quản trị xem bài của học sinh -----
@@ -971,19 +999,22 @@ function safeBai(o){
  const pick=x=>Object.fromEntries(PARTS.map(([t])=>[t,num((x||{})[t])])),groups=Object.fromEntries(Object.entries(o.groups||{}).map(([k,v])=>[k,safeHTML(v)])),ids=o.ids.map(String),A=o.ans||{},ans={};
  qs.forEach(q=>{const a=A[q.id];if(a==null)return;ans[q.id]=q.type==="tn"?num(a):q.type==="tl"?String(a).slice(0,40):q.type==="ds"?[0,1,2,3].map(i=>a[i]==null?null:num(a[i])):{d:a.d?1:0,s:Array.isArray(a.s)?a.s.map(x=>x?1:0):[]}});
  if(!ids.length||!ids.every(id=>qs.some(q=>q.id===id)))throw 0;
- return {hid:num(o.hid),ids,qs,groups,ans,flags:{},rule:{n:pick(R.n),p:pick(R.p),ds:R.ds==="deu"?"deu":"bac",min:num(R.min)},title:String(o.title||""),fmt:FMT[o.fmt]?o.fmt:"tn",dur:num(o.dur),left:num(o.left)}}
+ return {hid:num(o.hid),ids,qs,groups,ans,flags:{},rule:{n:pick(R.n),p:pick(R.p),ds:R.ds==="deu"||isHk(o)&&!o.dv?"deu":"bac",min:num(R.min)},dv:1,title:String(o.title||""),fmt:FMT[o.fmt]?o.fmt:"tn",dur:num(o.dur),left:num(o.left)}}
 let stu=null;
 const readErr=e=>e&&e.code==="permission-denied"?"Chưa đọc được: thầy cần dán Quy tắc bảo mật mới (firestore.rules) vào Firebase rồi bấm Publish.":"Chưa đọc được. Thầy kiểm tra mạng rồi bấm lại.";
 async function openStu(id,name){
  const me=stu={id,name,H:null,err:""};drawStu();$("stuCard").scrollIntoView({behavior:"smooth",block:"start"});
  try{const s=await acc.db.doc("data/users/"+id+"/state").get(),H=s.exists?s.data().history:[];me.H=(Array.isArray(H)?H:[]).filter(h=>h&&typeof h==="object").reverse()}catch(e){me.err=readErr(e)}
- if(stu===me)drawStu()}
+ if(stu===me)drawStu();
+ /* Quản trị không ghi được vào bài của học sinh: em nào chưa mở lại web thì chỉ tính lại điểm để hiện ở đây */
+ for(const h of me.H||[]){if(!isHk(h)||h.dv||!h.c)continue;if(stu!==me)return;
+  try{const s=await acc.db.doc("data/users/"+id+"/bai-"+(+h.hid||0)).get();if(s.exists){const o=safeBai(JSON.parse(s.data().j)),Q=new Map(o.qs.map(q=>[q.id,q]));h.score=grade(o,i=>Q.get(i)).score;h.dv=1;if(stu===me)drawStu()}}catch(e){}}}
 function drawStu(){
  $("stuCard").hidden=!stu;if(!stu)return;const H=stu.H;$("stuName").textContent=stu.name;
  if(!H){$("stuSum").textContent=stu.err||"Đang tải…";$("stuList").innerHTML="";return}
  const sc=H.map(h=>+h.score||0);
  $("stuSum").textContent=H.length?`${H.length} bài đã nộp · điểm trung bình ${fmtNum(sc.reduce((a,b)=>a+b,0)/H.length)} · cao nhất ${fmtNum(Math.max(...sc))}. Bấm vào tên bài để xem toàn bộ bài làm; bài không gạch chân chỉ còn điểm.`:"Học sinh này chưa nộp bài nào khi đang đăng nhập.";
- $("stuList").innerHTML=H.map(h=>`<li><span>${h.c?`<button class="hlink" data-shid="${+h.hid||0}">${esc(h.title||"Đề thi thử")}</button>`:esc(h.title||"Đề thi thử")}<br><span class="small">${esc(h.hid>1e12?dmyh(+h.hid):dd2(h.date))} · ${esc(h.mins)} phút</span></span><b>${fmtNum(+h.score||0)}/10</b></li>`).join("")}
+ $("stuList").innerHTML=H.map(h=>`<li><span>${h.c?`<button class="hlink" data-shid="${+h.hid||0}">${esc(h.title||"Đề thi thử")}</button>`:esc(h.title||"Đề thi thử")}<br><span class="small">${esc(h.hid>1e12?dmyh(+h.hid):dd2(h.date))} · ${esc(h.mins)} phút${h.cu||isHk(h)&&!h.dv?" · chấm theo cách cũ":""}</span></span><b>${fmtNum(+h.score||0)}/10</b></li>`).join("")}
 $("stuClose").onclick=()=>{stu=null;drawStu()};
 $("stuList").onclick=async e=>{
  const b=e.target.closest("[data-shid]");if(!b||!stu)return;const me=stu,M=$("stuMsg");M.textContent="Đang mở bài…";b.disabled=true;let o=null;
@@ -1005,7 +1036,7 @@ function drawPast(){
   draw();if(vw)b.querySelectorAll("[data-tk]").forEach(x=>x.disabled=true);else bindQ(b,q,()=>exam.ans[id],v=>{exam.ans[id]=v;regrade();draw();drawScore()},()=>true)});
 }
 /* Mỗi bài thi giữ riêng một bản cách chấm, thầy cô đổi cấu trúc giữa chừng không ảnh hưởng bài đang làm */
-function newExam(o){const R=JSON.parse(JSON.stringify(rule(o.fmt))),dur=(o.min||R.min)*60;delete o.min;return Object.assign({rule:R,ans:{},flags:{},i:0,start:Date.now(),dur,left:dur,done:false},o)}
+function newExam(o){const R=JSON.parse(JSON.stringify(rule(o.fmt))),dur=(o.min||R.min)*60;delete o.min;return Object.assign({rule:R,dv:1,ans:{},flags:{},i:0,start:Date.now(),dur,left:dur,done:false},o)}
 /* Câu cài sẵn dùng để tính ma trận mặc định của từng kỳ thi (MXT); FIX1 xếp câu Học kỳ 1 khớp ma trận Sở GDĐT Cần Thơ */
 const FIX1=["hk1-tn1","hk1-tn2","hk1-tn3","hk1-tn13","hk1-tn14","hk1-tn15","hk1-tn16","hk1-tn17","hk1-tn18","hk1-tn19","hk1-tn11","hk1-tn12","hk1-ds5","hk1-ds6","hk1-ds7","hk1-ds8","hk1-tl7","hk1-tl1","hk1-tl3","hk1-tl8","hk1-tl5","hk1-tl4"],fixAt=q=>{const i=FIX1.indexOf(q.id);return i<0?99:i};
 const fixedIds=f=>{const R=rule(f),ids=[];PARTS.forEach(([t])=>BASE.filter(q=>q.set===f&&q.type===t).sort((a,b)=>fixAt(a)-fixAt(b)).slice(0,R.n[t]).forEach(q=>ids.push(q.id)));return ids};
@@ -1064,18 +1095,18 @@ $("bResume").onclick=()=>{if(exam&&!exam.done)openExam()};
 
 /* Câu tự luận đã nộp nhưng em chưa tự chấm */
 const ungraded=(q,a)=>q.type==="tuluan"&&!(a&&a.s&&a.s.length);
-function grade(){
- const topics={},parts={},R=exam.rule;let raw=0,max=0;
- exam.ids.forEach(id=>{const q=byId(id),s=score(q,exam.ans[id],R),m=ptsOf(q,R);raw+=s;max+=m;
+function grade(o=exam,get=byId){
+ const topics={},parts={},R=o.rule;let raw=0,max=0;
+ o.ids.forEach(id=>{const q=get(id),s=score(q,o.ans[id],R),m=ptsOf(q,R);raw+=s;max+=m;
   (parts[q.type]=parts[q.type]||{g:0,m:0}).g+=s;parts[q.type].m+=m;
-  if(ungraded(q,exam.ans[id]))return;
+  if(ungraded(q,o.ans[id]))return;
   (topics[q.topic]=topics[q.topic]||{g:0,m:0}).g+=s;topics[q.topic].m+=m});
  [topics,parts].forEach(o=>Object.values(o).forEach(x=>{x.g=r2(x.g);x.m=r2(x.m)}));
  /* Đề không đủ 10 điểm (thiếu hoặc thừa câu) thì quy đổi về thang 10 */
- return {score:max?r2(raw/max*10):0,max:10,raw:r2(raw),rawMax:r2(max),topics,parts,mins:Math.max(1,Math.round((exam.dur-exam.left)/60))}}
+ return {score:max?r2(raw/max*10):0,max:10,raw:r2(raw),rawMax:r2(max),topics,parts,mins:Math.max(1,Math.round((o.dur-o.left)/60))}}
 function finish(){
  clearInterval(tick);exam.done=true;exam.hid=Date.now();const r=exam.result=grade();
- const H=load(K.hist,[]);H.push({hid:exam.hid,date:dmy(Date.now()),score:r.score,max:10,title:exam.title||"Đề thi thử Toán 12",key:exam.key||"",fmt:exam.fmt||"tn",mins:r.mins,topics:r.topics});save(K.hist,H.slice(-60));
+ const H=load(K.hist,[]);H.push({hid:exam.hid,date:dmy(Date.now()),score:r.score,max:10,title:exam.title||"Đề thi thử Toán 12",key:exam.key||"",fmt:exam.fmt||"tn",mins:r.mins,topics:r.topics,dv:1});save(K.hist,H.slice(-60));
  H.slice(0,-60).forEach(h=>{try{localStorage.removeItem(BAI+h.hid)}catch(e){}if(h.c&&acc.db&&acc.uid)baiRef(h.hid).delete().catch(()=>{})});archive();
  const M=load(K.miss,{});exam.ids.forEach(id=>{const q=byId(id);if(/^(vip|mx):/.test(id)||q.type==="tuluan")return;if(!full(q,exam.ans[id],exam.rule))M[id]=1;else delete M[id]});save(K.miss,M);
  exam.i=0;keep();showResult();
@@ -1114,10 +1145,10 @@ function drawPQ(){
  const box=$("pbox");
  if(!pr.list.length){box.innerHTML=pr.topic==="Sổ lỗi sai"?`<p>Sổ lỗi sai đang trống. Câu nào em làm chưa đúng trong bài thi hoặc khi luyện tập sẽ tự vào đây, và tự ra khỏi sổ khi em làm lại đúng hoàn toàn.</p>`:`<p>Chưa có câu hỏi nào cho lựa chọn này. Thầy cô có thể nhập thêm ở mục Ngân hàng câu hỏi.</p>`;$("pInfo").textContent="";$("pScore").textContent="";["pPrev","pNext","pCheck"].forEach(i=>$(i).disabled=true);return}
  const q=byId(pr.list[pr.i]),chk=!!pr.chk[q.id];
- box.innerHTML=qHTML(q,pr.ans[q.id],{label:"Câu "+(pr.i+1),reveal:chk});math(box);
+ box.innerHTML=qHTML(q,pr.ans[q.id],{label:"Câu "+(pr.i+1),reveal:chk,rule:pracR(q)});math(box);
  bindQ(box,q,()=>pr.ans[q.id],(v,quiet)=>{pr.ans[q.id]=v;if(!quiet)drawPQ()},()=>chk);
  $("pInfo").textContent=`Câu ${pr.i+1}/${pr.list.length}`;
- const c=Object.keys(pr.chk),g=c.reduce((s,id)=>s+score(byId(id),pr.ans[id]),0),gm=c.reduce((s,id)=>s+ptsOf(byId(id)),0);
+ const c=Object.keys(pr.chk),g=c.reduce((s,id)=>s+score(byId(id),pr.ans[id],pracR(byId(id))),0),gm=c.reduce((s,id)=>s+ptsOf(byId(id)),0);
  $("pScore").textContent=c.length?`Đã kiểm tra ${c.length} câu · đạt ${fmtNum(g)}/${fmtNum(gm)} điểm`:"";
  $("pPrev").disabled=pr.i===0;$("pNext").disabled=pr.i===pr.list.length-1;$("pCheck").disabled=chk;
 }
@@ -1125,7 +1156,7 @@ $("fTopic").onclick=e=>{const b=e.target.closest("[data-t]");if(b){pr.topic=b.da
 $("fType").onclick=e=>{const b=e.target.closest("[data-y]");if(b){pr.type=b.dataset.y;drawPractice();newPractice()}};
 $("pPrev").onclick=()=>{pr.i--;drawPQ()};$("pNext").onclick=()=>{pr.i++;drawPQ()};
 $("pCheck").onclick=()=>{const q=byId(pr.list[pr.i]);if(pr.chk[q.id])return;pr.chk[q.id]=1;if(q.type==="tuluan"){drawPQ();return}
- const P=load(K.prac,{}),t=P[q.topic]=P[q.topic]||{g:0,m:0,n:0};const s=score(q,pr.ans[q.id]);t.g=r2(t.g+s);t.m=r2(t.m+ptsOf(q));t.n++;save(K.prac,P);
+ const P=load(K.prac,{}),t=P[q.topic]=P[q.topic]||{g:0,m:0,n:0};const s=score(q,pr.ans[q.id],pracR(q));t.g=r2(t.g+s);t.m=r2(t.m+ptsOf(q));t.n++;save(K.prac,P);
  const M=load(K.miss,{});if(!full(q,pr.ans[q.id]))M[q.id]=1;else delete M[q.id];save(K.miss,M);drawPQ()};
 
 /* ===== Ngân hàng câu hỏi ===== */
@@ -1615,7 +1646,7 @@ const ABOUT0="Trang luyện thi Toán 12 dành cho học sinh TP Cần Thơ. M�
 function footExams(){
  const st=f=>{const R=rule(f);return PARTS.filter(([t])=>R.n[t]>0).map(([t])=>`${R.n[t]} câu ${TYPES[t].toLowerCase()}`).join(", ")+`, ${R.min} phút`},ct=isCT(mockCfg("hk1"));
  const card=(f,tag,p,b)=>`<div class="fexam${tag?" on":""}"><div class="mthead"><h3>${FMT[f]}</h3>${tag?`<span class="place">${tag}</span>`:""}</div><p class="small">${p}</p><p class="small"><b>Cấu trúc:</b> ${st(f)}.</p><div class="fbtn">${b}</div></div>`,go=(f,t)=>`<button class="btn" data-fx="${f}">${t}</button>`,mt=`<button class="btn alt" data-go="matrix">Xem ma trận</button>`;
- $("fExams").innerHTML=card("hk1",ct?"TP Cần Thơ":"",ct?"Theo ma trận cuối kì 1 của Sở GD&ĐT Cần Thơ, năm học 2026 - 2027. Tỉ lệ điểm: Ứng dụng đạo hàm 52,5%, Vectơ và hệ trục toạ độ 37,5%, Thống kê 10%.":"Ứng dụng đạo hàm, vectơ và hệ trục toạ độ, thống kê.",go("hk1","Vào thi Học kỳ 1")+mt)+
+ $("fExams").innerHTML=card("hk1",ct?"TP Cần Thơ":"",ct?"Theo ma trận cuối kì 1 của Sở GD&ĐT Cần Thơ, năm học 2026 - 2027. Tỉ lệ điểm: Ứng dụng đạo hàm 52,5%, Vectơ và hệ trục toạ độ 37,5%, Thống kê 10%. Câu đúng/sai: mỗi ý đúng 0,25 điểm.":"Ứng dụng đạo hàm, vectơ và hệ trục toạ độ, thống kê.",go("hk1","Vào thi Học kỳ 1")+mt)+
   card("hk2","","Nguyên hàm và tích phân, toạ độ Oxyz, xác suất có điều kiện. Thi thử trực tuyến rút đề mới theo ma trận mỗi lần thi.",go("hk2","Vào thi Học kỳ 2")+mt)+
   card("tn","","Thi thử trực tuyến theo cấu trúc đề tốt nghiệp của Bộ GD&ĐT, rút đề mới mỗi lần thi. Chấm câu đúng/sai theo bậc như thi thật.",go("tn","Vào thi Tốt nghiệp"))}
 $("fExams").onclick=e=>{const b=e.target.closest("[data-fx]");if(b){setLib(b.dataset.fx,"");go("vip")}};
@@ -1772,7 +1803,7 @@ function hkNote(){const x=siteCfg.hkExam||HKEX0,n=x.date?Math.round((Date.parse(
  const t=on?`${x.name}: ${dmy(endDay(x.date))}, ${n?`còn ${n} ngày`:"hôm nay thi, chúc em làm bài tốt!"}`:"";
  [["homeNote",on],["libNote",on&&libS==="hk"]].forEach(([id,v])=>{$(id).hidden=!v;$(id).textContent=t})}
 $("hkExSave").onclick=async()=>{const x={name:$("hkExName").value.trim(),date:$("hkExDate").value},M=$("hkExMsg");if(dateBad($("hkCard"))){M.textContent="Ngày thi chưa đúng dạng dd/mm/yyyy.";return}M.textContent="Đang lưu…";try{await acc.db.doc("meta/settings").set({hkExam:x},{mergeFields:["hkExam"]});hkExDirty=false;M.textContent=x.name&&x.date?"Đã lưu.":"Đã lưu. Thiếu tên hoặc ngày thì app không hiện lịch thi."}catch(e){M.textContent="Lưu không được: "+(e.message||e)}};
-$("hkA").onclick=()=>{hkFill(RULE_TN);hkTouch()};$("hkB").onclick=()=>{hkFill(RULE_7991);hkTouch()};
+$("hkA").onclick=()=>{hkFill(RULE_HK);hkTouch()};$("hkB").onclick=()=>{hkFill(RULE_7991);hkTouch()};
 $("hkSave").onclick=async()=>{const R=hkRead();$("hkMsg").textContent="Đang lưu…";try{await acc.db.doc("meta/settings").set({hk:R},{mergeFields:["hk"]});hkDirty=false;$("hkMsg").textContent="Đã lưu. Đề thi thử học kỳ dùng cấu trúc này từ bây giờ."}catch(e){$("hkMsg").textContent="Lưu không được: "+(e.message||e)}};
 function drawMockAdmin(){
  drawHk();if(mxDirty)return;const cfg=mockCfg(mxF),pool=mockPool(cfg);
